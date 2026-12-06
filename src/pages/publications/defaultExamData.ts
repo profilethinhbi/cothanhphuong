@@ -1,5 +1,6 @@
 import type { ExamSet } from "./examTypes";
 import { LISTENING_TEST_1 } from "./exams/listeningTest1";
+import { LISTENING_TEST_2 } from "./exams/listeningTest2";
 import { READING_TEST_2 } from "./exams/readingTest2";
 import { READING_TEST_3 } from "./exams/readingTest3";
 import { READING_TEST_6 } from "./exams/readingTest6";
@@ -11,4 +12,5 @@ export const DEFAULT_EXAM_SETS: ExamSet[] = [
   READING_TEST_6,
   READING_TEST_7,
   LISTENING_TEST_1,
+  LISTENING_TEST_2,
 ];
