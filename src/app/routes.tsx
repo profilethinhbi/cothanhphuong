@@ -1,12 +1,6 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import MainLayout from "@/app/layout/MainLayout";
-import HomePage from "@/pages/home/HomePage";
-import AboutPage from "@/pages/about/AboutPage";
-import ProjectsPage from "@/pages/projects/Project";
-import ContactPage from "@/pages/contacts/ContactsPage";
-import EducationPage from "@/pages/education/EducationPage";
-import AchievementsPage from "@/pages/achievements/AchievementsPage";
 import PublicationsPage from "@/pages/publications/PublicationsPage";
 
 export const router = createBrowserRouter(
@@ -17,39 +11,19 @@ export const router = createBrowserRouter(
       children: [
         {
           index: true,
-          element: <HomePage />,
-        },
-        {
-          path: "about",
-          element: <AboutPage />,
-        },
-        {
-          path: "education",
-          element: <EducationPage />,
-        },
-        {
-          path: "achievements",
-          element: <AchievementsPage />,
-        },
-        {
-          path: "projects",
-          element: <ProjectsPage />,
+          element: <PublicationsPage />,
         },
         {
           path: "publications",
-          element: <PublicationsPage />,
+          element: <Navigate to="/" replace />,
         },
         {
           path: "exam-prep",
-          element: <PublicationsPage />,
-        },
-        {
-          path: "contacts",
-          element: <ContactPage />,
+          element: <Navigate to="/" replace />,
         },
         {
           path: "*",
-          element: <div>404 - Page Not Found</div>,
+          element: <Navigate to="/" replace />,
         },
       ],
     },

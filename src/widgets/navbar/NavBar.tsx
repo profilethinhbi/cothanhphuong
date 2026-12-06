@@ -4,15 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import "./NavBar.css";
 
-const NAV_LINKS = [
-  { to: "/", label: "home" },
-  { to: "/about", label: "about" },
-  { to: "/education", label: "education" },
-  { to: "/achievements", label: "achievements" },
-  { to: "/projects", label: "projects" },
-  { to: "/publications", label: "publications" },
-  { to: "/contacts", label: "contact" },
-];
+const NAV_LINKS = [{ to: "/", label: "publications" }];
 
 export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
