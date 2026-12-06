@@ -254,6 +254,57 @@
 
 
 /* =========================================
+   USER SESSION & LOGOUT
+   ========================================= */
+
+.nav-bar__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 14px;
+}
+
+.nav-bar__user-name {
+  font-family:
+    "Inter",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-bar__logout-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 155, 75, 0.45);
+  background: rgba(200, 155, 75, 0.12);
+  color: #e1c27d;
+  font-family:
+    "Inter",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-bar__logout-btn:hover {
+  background: #c89b4b;
+  border-color: #c89b4b;
+  color: #ffffff;
+}
+
+
+/* =========================================
    MOBILE TOGGLE
 ========================================= */
 
@@ -371,6 +422,14 @@
 
   .nav-bar__lang {
     margin-left: auto;
+  }
+
+  .nav-bar__user-name {
+    display: none;
+  }
+
+  .nav-bar__user {
+    margin-left: 8px;
   }
 
 

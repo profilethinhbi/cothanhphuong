@@ -2,7 +2,14 @@ import { useEffect } from "react";
 import { RouterProvider } from "react-router-dom";
 
 import { router } from "@/app/routes";
+import { AuthProvider, useAuth } from "@/features/auth/authContext";
+import LoginPage from "@/features/auth/LoginPage";
 import { DEFAULT_TITLE, HIDDEN_TITLE } from "@/shared/constants/title";
+
+function AuthGate() {
+  const { user } = useAuth();
+  return user ? <RouterProvider router={router} /> : <LoginPage />;
+}
 
 function App() {
   useEffect(() => {
@@ -19,7 +26,11 @@ function App() {
     };
   }, []);
 
-  return <RouterProvider router={router} />;
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
+  );
 }
 
 export default App;

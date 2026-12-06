@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/features/auth/authContext";
 import "./NavBar.css";
 
 const NAV_LINKS = [{ to: "/", label: "publications" }];
@@ -11,6 +12,7 @@ export default function NavBar() {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const { t, i18n } = useTranslation();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     const scrollEl = document.querySelector(".main-content") as HTMLElement | null;
@@ -79,6 +81,24 @@ export default function NavBar() {
             VI
           </button>
         </div>
+
+        {user && (
+          <div className="nav-bar__user">
+            <span className="nav-bar__user-name" title={user.username}>
+              {user.displayName}
+            </span>
+            <button
+              type="button"
+              className="nav-bar__logout-btn"
+              onClick={() => {
+                setOpen(false);
+                logout();
+              }}
+            >
+              {i18n.language === "en" ? "Logout" : "Đăng xuất"}
+            </button>
+          </div>
+        )}
 
         <button
           className={`nav-bar__toggle ${open ? "nav-bar__toggle--open" : ""}`}
