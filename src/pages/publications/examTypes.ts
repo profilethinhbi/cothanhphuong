@@ -57,4 +57,7 @@ export interface AttemptRecord {
   total: number;
   timestamp: string;
   wrongQuestionIds: string[];
+  mode?: "practice" | "exam";
+  durationSeconds?: number;
+  username?: string;
 }

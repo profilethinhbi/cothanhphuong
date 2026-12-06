@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/features/auth/authContext";
+import StudyMonitoringDashboard from "./components/StudyMonitoringDashboard";
 import { DEFAULT_EXAM_SETS } from "./defaultExamData";
 import {
   countWords,
@@ -55,6 +57,7 @@ function filterExamsBySkill(exams: ExamSet[], filter: SkillFilter): ExamSet[] {
 
 export default function PublicationsPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   const [uploadedExams, setUploadedExams] = useState<ExamSet[]>(() => loadUploadedExams());
   const [attempts, setAttempts] = useState<AttemptRecord[]>(() => loadAttempts());
@@ -105,6 +108,7 @@ export default function PublicationsPage() {
   const [editPassageImage, setEditPassageImage] = useState<string | undefined>(undefined);
 
   const [showMistakes, setShowMistakes] = useState(false);
+  const [showMonitoring, setShowMonitoring] = useState(true);
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
   // Drag-and-drop / click-to-place state for Reading Part 2 (gap-match)
@@ -171,6 +175,19 @@ export default function PublicationsPage() {
     setSelectedBankLetter(null);
   };
 
+  const handleJumpToPart = (examId: string, partIndex: number) => {
+    const targetExam = allExams.find((e) => e.id === examId);
+    if (targetExam && skillFilter !== "all" && skillFilter !== targetExam.skill) {
+      setSkillFilter("all");
+    }
+    setActiveExamId(examId);
+    setActivePartIndex(partIndex);
+    setElapsedSeconds(0);
+    setSelectedBankLetter(null);
+    setShowMistakes(false);
+    document.querySelector(".exam-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleAssignGapSentence = (
     targetQuestionId: string,
     letter: string,
@@ -233,10 +250,8 @@ export default function PublicationsPage() {
     setCheckedQuestions((prev) => ({ ...prev, [questionId]: true }));
   };
 
-  const handleSubmitPart = () => {
+  const recordPartAttempt = (mode: StudyMode, durationSeconds?: number) => {
     if (!activeExam || !activePart) return;
-    setSubmittedPartIds((prev) => ({ ...prev, [activePart.id]: true }));
-
     let score = 0;
     const wrongIds: string[] = [];
     for (const q of activePart.questions) {
@@ -254,8 +269,17 @@ export default function PublicationsPage() {
       total: activePart.questions.length,
       timestamp: new Date().toISOString(),
       wrongQuestionIds: wrongIds,
+      mode,
+      durationSeconds,
+      username: user?.username,
     };
-    setAttempts((prev) => [record, ...prev].slice(0, 50));
+    setAttempts((prev) => [record, ...prev].slice(0, 100));
+  };
+
+  const handleSubmitPart = () => {
+    if (!activeExam || !activePart) return;
+    setSubmittedPartIds((prev) => ({ ...prev, [activePart.id]: true }));
+    recordPartAttempt("exam", elapsedSeconds);
   };
 
   const handleResetPart = () => {
@@ -289,6 +313,7 @@ export default function PublicationsPage() {
       next[q.id] = true;
     }
     setCheckedQuestions((prev) => ({ ...prev, ...next }));
+    recordPartAttempt("practice");
   };
 
   const handleFileUpload = async (file: File, mode: "text" | "json") => {
@@ -535,6 +560,13 @@ export default function PublicationsPage() {
             </button>
             <button
               type="button"
+              className={`exam-btn exam-btn--outline ${showMonitoring ? "exam-btn--active" : ""}`}
+              onClick={() => setShowMonitoring((v) => !v)}
+            >
+              Biểu đồ giám sát
+            </button>
+            <button
+              type="button"
               className={`exam-btn exam-btn--outline ${showMistakes ? "exam-btn--active" : ""}`}
               onClick={() => setShowMistakes((v) => !v)}
             >
@@ -573,6 +605,17 @@ export default function PublicationsPage() {
             <span className="exam-stat-label">Câu cần ôn lại</span>
           </div>
         </section>
+
+        {showMonitoring && (
+          <StudyMonitoringDashboard
+            exams={allExams}
+            attempts={attempts}
+            currentUsername={user?.username}
+            onJumpToPart={handleJumpToPart}
+            onClearAttempts={() => setAttempts([])}
+            onClose={() => setShowMonitoring(false)}
+          />
+        )}
 
         {showMistakes && (
           <section className="exam-mistakes-panel">
