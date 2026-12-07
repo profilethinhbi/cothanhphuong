@@ -58,10 +58,13 @@ function filterExamsBySkill(exams: ExamSet[], filter: SkillFilter): ExamSet[] {
 export default function PublicationsPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   const [uploadedExams, setUploadedExams] = useState<ExamSet[]>(() => loadUploadedExams());
   const [attempts, setAttempts] = useState<AttemptRecord[]>(() => loadAttempts());
   const [skillFilter, setSkillFilter] = useState<SkillFilter>("all");
+  const effectiveSkillFilter: SkillFilter =
+    !isAdmin && skillFilter === "uploaded" ? "all" : skillFilter;
 
   const allExams = useMemo(
     () => [...uploadedExams, ...DEFAULT_EXAM_SETS],
@@ -69,8 +72,8 @@ export default function PublicationsPage() {
   );
 
   const filteredExams = useMemo(
-    () => filterExamsBySkill(allExams, skillFilter),
-    [allExams, skillFilter]
+    () => filterExamsBySkill(allExams, effectiveSkillFilter),
+    [allExams, effectiveSkillFilter]
   );
 
   const [activeExamId, setActiveExamId] = useState<string>(
@@ -318,6 +321,7 @@ export default function PublicationsPage() {
   };
 
   const handleFileUpload = async (file: File, mode: "text" | "json") => {
+    if (!isAdmin) return;
     setImportError("");
     setImportSuccess("");
     const text = await file.text();
@@ -345,6 +349,7 @@ export default function PublicationsPage() {
   };
 
   const handleParseAndSaveText = () => {
+    if (!isAdmin) return;
     setImportError("");
     setImportSuccess("");
     if (!importRawText.trim()) {
@@ -374,6 +379,7 @@ export default function PublicationsPage() {
   };
 
   const handleExportJson = () => {
+    if (!isAdmin) return;
     const content = exportExamSetsToJson(allExams);
     const blob = new Blob([content], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -385,6 +391,7 @@ export default function PublicationsPage() {
   };
 
   const handleDeleteUploadedExam = (examId: string) => {
+    if (!isAdmin) return;
     setUploadedExams((prev) => prev.filter((e) => e.id !== examId));
     if (activeExamId === examId) {
       const remaining = allExams.filter((e) => e.id !== examId);
@@ -396,7 +403,7 @@ export default function PublicationsPage() {
   };
 
   const handleAudioUpload = (file: File) => {
-    if (!activePart) return;
+    if (!isAdmin || !activePart) return;
     const url = URL.createObjectURL(file);
     setAudioUrls((prev) => ({
       ...prev,
@@ -405,7 +412,7 @@ export default function PublicationsPage() {
   };
 
   const openEditPassageModal = () => {
-    if (!activePart) return;
+    if (!isAdmin || !activePart) return;
     setEditPassageTitle(activePart.passageTitle || "");
     setEditPassageBody(activePart.passageBody || "");
     setEditPassageImage(activePart.passageImage);
@@ -418,6 +425,7 @@ export default function PublicationsPage() {
   };
 
   const handlePassageImageFile = (file: File) => {
+    if (!isAdmin) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -428,7 +436,7 @@ export default function PublicationsPage() {
   };
 
   const handleSavePassageEdit = () => {
-    if (!activeExam || !activePart) return;
+    if (!isAdmin || !activeExam || !activePart) return;
 
     const updatePart = (part: ExamPart): ExamPart => {
       if (part.id !== activePart.id) return part;
@@ -550,14 +558,16 @@ export default function PublicationsPage() {
                     { id: "all", label: `Tất cả (${allExams.length})` },
                     { id: "reading", label: "Reading" },
                     { id: "listening", label: "Listening" },
-                    { id: "uploaded", label: `Đã tải (${uploadedExams.length})` },
+                    ...(isAdmin
+                      ? [{ id: "uploaded" as SkillFilter, label: `Đã tải (${uploadedExams.length})` }]
+                      : []),
                   ] as { id: SkillFilter; label: string }[]
                 ).map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     className={`exam-filter-chip exam-filter-chip--sm ${
-                      skillFilter === f.id ? "exam-filter-chip--active" : ""
+                      effectiveSkillFilter === f.id ? "exam-filter-chip--active" : ""
                     }`}
                     onClick={() => handleFilterChange(f.id)}
                   >
@@ -592,31 +602,41 @@ export default function PublicationsPage() {
               >
                 Ôn câu sai ({wrongQuestionList.length})
               </button>
-              <button
-                type="button"
-                className="exam-btn exam-btn--sm exam-btn--primary"
-                onClick={() => {
-                  setImportError("");
-                  setImportSuccess("");
-                  setShowImportModal(true);
-                }}
-              >
-                + Tải đề
-              </button>
-              <button
-                type="button"
-                className="exam-btn exam-btn--sm exam-btn--ghost"
-                onClick={handleExportJson}
-              >
-                Xuất JSON
-              </button>
+              {isAdmin && (
+                <>
+                  <button
+                    type="button"
+                    className="exam-btn exam-btn--sm exam-btn--primary"
+                    onClick={() => {
+                      setImportError("");
+                      setImportSuccess("");
+                      setShowImportModal(true);
+                    }}
+                  >
+                    + Tải đề
+                  </button>
+                  <button
+                    type="button"
+                    className="exam-btn exam-btn--sm exam-btn--ghost"
+                    onClick={handleExportJson}
+                  >
+                    Xuất JSON
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
           <div className="exam-toolbar-exams">
             {filteredExams.length === 0 ? (
               <span className="exam-toolbar-empty">
-                Chưa có bộ đề nào trong mục này — nhấn <strong>+ Tải đề</strong> để thêm.
+                {isAdmin ? (
+                  <>
+                    Chưa có bộ đề nào trong mục này — nhấn <strong>+ Tải đề</strong> để thêm.
+                  </>
+                ) : (
+                  "Chưa có bộ đề nào trong mục này."
+                )}
               </span>
             ) : (
               filteredExams.map((exam) => {
@@ -638,7 +658,7 @@ export default function PublicationsPage() {
                       aria-hidden="true"
                     />
                     <span>{exam.title}</span>
-                    {exam.source === "uploaded" && (
+                    {isAdmin && exam.source === "uploaded" && (
                       <button
                         type="button"
                         className="exam-chip-del"
@@ -789,32 +809,34 @@ export default function PublicationsPage() {
                 <p className="exam-part-instruction">{activePart.instruction}</p>
               </div>
 
-              <div className="exam-part-tools">
-                {(activeExam.skill === "reading" || activePart.partNumber === 3) && (
-                  <button
-                    type="button"
-                    className="exam-btn exam-btn--outline"
-                    onClick={openEditPassageModal}
-                  >
-                    ✎ Sửa bài đọc / Tải ảnh
-                  </button>
-                )}
+              {isAdmin && (
+                <div className="exam-part-tools">
+                  {(activeExam.skill === "reading" || activePart.partNumber === 3) && (
+                    <button
+                      type="button"
+                      className="exam-btn exam-btn--outline"
+                      onClick={openEditPassageModal}
+                    >
+                      ✎ Sửa bài đọc / Tải ảnh
+                    </button>
+                  )}
 
-                {activeExam.skill === "listening" && (
-                  <label className="exam-btn exam-btn--outline exam-upload-label">
-                    ♫ Tải file nghe (MP3/WAV)
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      hidden
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleAudioUpload(f);
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
+                  {activeExam.skill === "listening" && (
+                    <label className="exam-btn exam-btn--outline exam-upload-label">
+                      ♫ Tải file nghe (MP3/WAV)
+                      <input
+                        type="file"
+                        accept="audio/*"
+                        hidden
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleAudioUpload(f);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
             </div>
 
             {activeExam.skill === "listening" && (
@@ -845,8 +867,16 @@ export default function PublicationsPage() {
                   </>
                 ) : (
                   <div className="exam-audio-placeholder">
-                    Chưa có file nghe cho <strong>{activePart.title}</strong>. Nhấn{" "}
-                    <strong>"♫ Tải file nghe (MP3/WAV)"</strong> ở góc phải để mở audio luyện nghe trực tiếp trên web.
+                    {isAdmin ? (
+                      <>
+                        Chưa có file nghe cho <strong>{activePart.title}</strong>. Nhấn{" "}
+                        <strong>"♫ Tải file nghe (MP3/WAV)"</strong> ở góc phải để mở audio luyện nghe trực tiếp trên web.
+                      </>
+                    ) : (
+                      <>
+                        Chưa có file nghe cho <strong>{activePart.title}</strong>.
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -1295,7 +1325,7 @@ export default function PublicationsPage() {
         )}
       </div>
 
-      {showImportModal && (
+      {isAdmin && showImportModal && (
         <div
           className="exam-modal-backdrop"
           onClick={() => setShowImportModal(false)}
@@ -1422,7 +1452,7 @@ export default function PublicationsPage() {
         </div>
       )}
 
-      {showEditPassage && activePart && (
+      {isAdmin && showEditPassage && activePart && (
         <div
           className="exam-modal-backdrop"
           onClick={() => setShowEditPassage(false)}
