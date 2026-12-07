@@ -10,7 +10,142 @@
 .exam-container {
   max-width: 1220px;
   margin: 0 auto;
-  padding: calc(var(--nav-height) + 2.5rem) 1.75rem 5rem;
+  padding: calc(var(--nav-height) + 1rem) 1.5rem 4rem;
+}
+
+/* Compact Top Toolbar */
+.exam-toolbar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.exam-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.exam-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.exam-toolbar-title {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-text-dark);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.exam-filter-row--compact {
+  margin-bottom: 0;
+}
+
+.exam-filter-chip--sm {
+  font-size: 0.78rem;
+  padding: 0.3rem 0.72rem;
+}
+
+.exam-actions--compact {
+  gap: 0.45rem;
+}
+
+.exam-btn--sm {
+  font-size: 0.8rem;
+  padding: 0.38rem 0.78rem;
+}
+
+.exam-toolbar-exams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #ece7dc;
+}
+
+.exam-toolbar-empty {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.exam-chip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-text-dark);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.exam-chip-pill:hover {
+  border-color: var(--color-primary);
+  background: #fdfaf3;
+}
+
+.exam-chip-pill.is-active {
+  background: var(--color-dark);
+  border-color: var(--color-dark);
+  color: #ffffff;
+}
+
+.exam-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.exam-chip-dot--reading {
+  background: #4a9e8e;
+}
+
+.exam-chip-dot--listening {
+  background: #c89b4b;
+}
+
+.exam-chip-pill.is-active .exam-chip-dot--reading {
+  background: #8be0cf;
+}
+
+.exam-chip-pill.is-active .exam-chip-dot--listening {
+  background: #f3d28f;
+}
+
+.exam-chip-del {
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.exam-chip-del:hover {
+  opacity: 1;
 }
 
 /* Header */

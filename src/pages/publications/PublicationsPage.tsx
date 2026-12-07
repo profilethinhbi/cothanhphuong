@@ -108,7 +108,7 @@ export default function PublicationsPage() {
   const [editPassageImage, setEditPassageImage] = useState<string | undefined>(undefined);
 
   const [showMistakes, setShowMistakes] = useState(false);
-  const [showMonitoring, setShowMonitoring] = useState(true);
+  const [showMonitoring, setShowMonitoring] = useState(false);
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
   // Drag-and-drop / click-to-place state for Reading Part 2 (gap-match)
@@ -185,6 +185,7 @@ export default function PublicationsPage() {
     setElapsedSeconds(0);
     setSelectedBankLetter(null);
     setShowMistakes(false);
+    setShowMonitoring(false);
     document.querySelector(".exam-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -539,70 +540,121 @@ export default function PublicationsPage() {
   return (
     <div className="exam-page">
       <div className="exam-container">
-        <header className="exam-header">
-          <div className="exam-header-text">
-            <span className="exam-kicker">English Exam Practice Studio</span>
-            <h1 className="exam-title">{t("publications_page.title")}</h1>
-            <p className="exam-subtitle">{t("publications_page.subtitle")}</p>
+        <section className="exam-toolbar" aria-label="Thanh công cụ chọn đề và giám sát">
+          <div className="exam-toolbar-top">
+            <div className="exam-toolbar-left">
+              <h1 className="exam-toolbar-title">{t("publications_page.title")}</h1>
+              <div className="exam-filter-row exam-filter-row--compact">
+                {(
+                  [
+                    { id: "all", label: `Tất cả (${allExams.length})` },
+                    { id: "reading", label: "Reading" },
+                    { id: "listening", label: "Listening" },
+                    { id: "uploaded", label: `Đã tải (${uploadedExams.length})` },
+                  ] as { id: SkillFilter; label: string }[]
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`exam-filter-chip exam-filter-chip--sm ${
+                      skillFilter === f.id ? "exam-filter-chip--active" : ""
+                    }`}
+                    onClick={() => handleFilterChange(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="exam-actions exam-actions--compact">
+              <button
+                type="button"
+                className={`exam-btn exam-btn--sm exam-btn--outline ${
+                  showMonitoring ? "exam-btn--active" : ""
+                }`}
+                onClick={() => {
+                  setShowMonitoring((v) => !v);
+                  setShowMistakes(false);
+                }}
+              >
+                Biểu đồ giám sát{attempts.length > 0 ? ` (${attempts.length})` : ""}
+              </button>
+              <button
+                type="button"
+                className={`exam-btn exam-btn--sm exam-btn--outline ${
+                  showMistakes ? "exam-btn--active" : ""
+                }`}
+                onClick={() => {
+                  setShowMistakes((v) => !v);
+                  setShowMonitoring(false);
+                }}
+              >
+                Ôn câu sai ({wrongQuestionList.length})
+              </button>
+              <button
+                type="button"
+                className="exam-btn exam-btn--sm exam-btn--primary"
+                onClick={() => {
+                  setImportError("");
+                  setImportSuccess("");
+                  setShowImportModal(true);
+                }}
+              >
+                + Tải đề
+              </button>
+              <button
+                type="button"
+                className="exam-btn exam-btn--sm exam-btn--ghost"
+                onClick={handleExportJson}
+              >
+                Xuất JSON
+              </button>
+            </div>
           </div>
 
-          <div className="exam-actions">
-            <button
-              type="button"
-              className="exam-btn exam-btn--primary"
-              onClick={() => {
-                setImportError("");
-                setImportSuccess("");
-                setShowImportModal(true);
-              }}
-            >
-              + Tải đề lên (TXT / JSON)
-            </button>
-            <button
-              type="button"
-              className={`exam-btn exam-btn--outline ${showMonitoring ? "exam-btn--active" : ""}`}
-              onClick={() => setShowMonitoring((v) => !v)}
-            >
-              Biểu đồ giám sát
-            </button>
-            <button
-              type="button"
-              className={`exam-btn exam-btn--outline ${showMistakes ? "exam-btn--active" : ""}`}
-              onClick={() => setShowMistakes((v) => !v)}
-            >
-              Ôn câu sai ({wrongQuestionList.length})
-            </button>
-            <button
-              type="button"
-              className="exam-btn exam-btn--ghost"
-              onClick={handleExportJson}
-            >
-              Xuất JSON
-            </button>
-          </div>
-        </header>
-
-        <section className="exam-stats-bar">
-          <div className="exam-stat-card">
-            <span className="exam-stat-value">{allExams.length}</span>
-            <span className="exam-stat-label">Bộ đề hiện có</span>
-          </div>
-          <div className="exam-stat-card">
-            <span className="exam-stat-value">
-              {allExams.reduce(
-                (sum, e) => sum + e.parts.reduce((pSum, p) => pSum + p.questions.length, 0),
-                0
-              )}
-            </span>
-            <span className="exam-stat-label">Tổng số câu hỏi</span>
-          </div>
-          <div className="exam-stat-card">
-            <span className="exam-stat-value">{attempts.length}</span>
-            <span className="exam-stat-label">Lượt thi đã nộp</span>
-          </div>
-          <div className="exam-stat-card">
-            <span className="exam-stat-value">{wrongQuestionList.length}</span>
-            <span className="exam-stat-label">Câu cần ôn lại</span>
+          <div className="exam-toolbar-exams">
+            {filteredExams.length === 0 ? (
+              <span className="exam-toolbar-empty">
+                Chưa có bộ đề nào trong mục này — nhấn <strong>+ Tải đề</strong> để thêm.
+              </span>
+            ) : (
+              filteredExams.map((exam) => {
+                const isActive = activeExam?.id === exam.id;
+                return (
+                  <div
+                    key={exam.id}
+                    className={`exam-chip-pill ${isActive ? "is-active" : ""}`}
+                    onClick={() => handleSelectExam(exam.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") handleSelectExam(exam.id);
+                    }}
+                    title={exam.subtitle}
+                  >
+                    <span
+                      className={`exam-chip-dot exam-chip-dot--${exam.skill}`}
+                      aria-hidden="true"
+                    />
+                    <span>{exam.title}</span>
+                    {exam.source === "uploaded" && (
+                      <button
+                        type="button"
+                        className="exam-chip-del"
+                        title="Xoá bộ đề này"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteUploadedExam(exam.id);
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
 
@@ -679,87 +731,6 @@ export default function PublicationsPage() {
             )}
           </section>
         )}
-
-        <section className="exam-selector-section">
-          <div className="exam-filter-row">
-            {(
-              [
-                { id: "all", label: "Tất cả đề" },
-                { id: "reading", label: "Reading" },
-                { id: "listening", label: "Listening" },
-                { id: "uploaded", label: `Đã tải lên (${uploadedExams.length})` },
-              ] as { id: SkillFilter; label: string }[]
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`exam-filter-chip ${skillFilter === f.id ? "exam-filter-chip--active" : ""}`}
-                onClick={() => handleFilterChange(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="exam-sets-grid">
-            {filteredExams.length === 0 ? (
-              <div className="exam-empty-card">
-                <p>
-                  Chưa có bộ đề nào trong mục này. Nhấn{" "}
-                  <strong>"+ Tải đề lên (TXT / JSON)"</strong> để thêm đề Google Forms của bạn.
-                </p>
-              </div>
-            ) : (
-              filteredExams.map((exam) => {
-                const totalQ = exam.parts.reduce((s, p) => s + p.questions.length, 0);
-                const isActive = activeExam?.id === exam.id;
-                return (
-                  <div
-                    key={exam.id}
-                    className={`exam-set-card ${isActive ? "exam-set-card--active" : ""}`}
-                    onClick={() => handleSelectExam(exam.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") handleSelectExam(exam.id);
-                    }}
-                  >
-                    <div className="exam-set-card-top">
-                      <span
-                        className={`exam-skill-badge exam-skill-badge--${exam.skill}`}
-                      >
-                        {exam.skill === "reading" ? "READING" : "LISTENING"}
-                      </span>
-                      <span className="exam-source-tag">
-                        {exam.source === "uploaded" ? "Đã tải lên" : "Đề chuẩn"}
-                      </span>
-                      {exam.source === "uploaded" && (
-                        <button
-                          type="button"
-                          className="exam-delete-btn"
-                          title="Xoá bộ đề này"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteUploadedExam(exam.id);
-                          }}
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
-                    <h3 className="exam-set-title">{exam.title}</h3>
-                    <p className="exam-set-sub">{exam.subtitle}</p>
-                    <div className="exam-set-foot">
-                      <span>{exam.parts.length} phần</span>
-                      <span>•</span>
-                      <span>{totalQ} câu hỏi</span>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </section>
 
         {activeExam && activePart && (
           <section className="exam-workspace">
