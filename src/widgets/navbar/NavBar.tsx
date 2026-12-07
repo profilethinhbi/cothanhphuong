@@ -13,6 +13,10 @@ export default function NavBar() {
   const [progress, setProgress] = useState(0);
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
+  const navLinks =
+    user?.role === "admin"
+      ? [...NAV_LINKS, { to: "/admin", label: "admin" }]
+      : NAV_LINKS;
 
   useEffect(() => {
     const scrollEl = document.querySelector(".main-content") as HTMLElement | null;
@@ -48,10 +52,11 @@ export default function NavBar() {
         </NavLink>
 
         <nav className={`nav-bar__links ${open ? "nav-bar__links--open" : ""}`}>
-          {NAV_LINKS.map((link, i) => (
+          {navLinks.map((link, i) => (
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.to === "/"}
               style={{ animationDelay: `${i * 40}ms` }}
               className={({ isActive }) =>
                 `nav-bar__link ${isActive ? "nav-bar__link--active" : ""}`
