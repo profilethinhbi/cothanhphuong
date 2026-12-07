@@ -15,7 +15,7 @@ export default function Footer() {
           <div className="footer-name-block">
             <span className="footer-name">Đỗ Anh Thịnh</span>
             <span className="footer-sep">·</span>
-            <span className="footer-role">Thạc sĩ Kỹ thuật điện tử</span>
+            <span className="footer-role">Kỹ sư Điện tử Viễn thông</span>
           </div>
         </div>
 

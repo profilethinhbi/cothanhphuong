@@ -9,7 +9,7 @@
   "services": "Dịch vụ",
   "contact": "Liên hệ",
   "home_page": {
-    "badge": "Thạc sĩ Kỹ thuật Điện tử",
+    "badge": "Kỹ sư Điện tử Viễn thông",
     "name": "Đỗ Anh Thịnh",
     "roles": [
       "Kỹ sư Điện tử",
@@ -113,10 +113,10 @@
       "title": "Về mình"
     },
     "image": {
-      "caption": "Đỗ Anh Thịnh - Thạc sĩ Kỹ thuật điện tử"
+      "caption": "Đỗ Anh Thịnh - Kỹ sư Điện tử Viễn thông"
     },
     "bio": [
-      "Mình là Đỗ Anh Thịnh, Thạc sĩ Kỹ thuật điện tử, có định hướng nghiên cứu và phát triển trong lĩnh vực điện tử, hệ thống nhúng và Internet of Things (IoT).",
+      "Mình là Đỗ Anh Thịnh, Kỹ sư Điện tử Viễn thông, có định hướng nghiên cứu và phát triển trong lĩnh vực điện tử, hệ thống nhúng và Internet of Things (IoT).",
       "Mình có niềm đam mê với việc xây dựng các sản phẩm và giải pháp công nghệ có tính ứng dụng thực tế, từ thiết kế phần cứng, mạch điện, firmware cho đến phát triển phần mềm và giao diện người dùng.",
       "Đối với mình, IoT là sự kết hợp giữa phần cứng, phần mềm, truyền thông và dữ liệu. Việc đưa dữ liệu từ các cảm biến và thiết bị nhúng lên hệ thống, xử lý và trực quan hóa để tạo ra một sản phẩm hoàn chỉnh là một trong những lĩnh vực mình đặc biệt quan tâm.",
       "Bên cạnh IoT và hệ thống nhúng, mình cũng quan tâm đến các công nghệ liên quan đến trí tuệ nhân tạo, tự động hóa, robotics và các giải pháp phần mềm hỗ trợ cho thiết bị điện tử.",
