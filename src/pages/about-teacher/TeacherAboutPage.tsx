@@ -83,10 +83,15 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
             <h1 id="teacher-heading" className="teacher-title">
               {isEn ? "Dr. Thanh Phuong" : "Cô Thanh Phương"}
             </h1>
+            <p className="teacher-position">
+              {isEn
+                ? "Ph.D., Senior Lecturer • Deputy Director, Center for Foreign Languages and International Training Cooperation — Electric Power University (EPU)"
+                : "Tiến sĩ, Giảng viên chính • Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế — Đại học Điện lực"}
+            </p>
             <p className="teacher-lead">
               {isEn
-                ? "Ph.D., Senior Lecturer with 29 years of English teaching experience. Dedicated to building a solid academic foundation and high-score exam readiness with exclusive, updated curricula."
-                : "Tiến sĩ, Giảng viên chính với 29 năm kinh nghiệm giảng dạy Tiếng Anh. Trực tiếp biên soạn giáo trình độc quyền và dẫn dắt học sinh, sinh viên chinh phục các kỳ thi từ bậc Tiểu học đến Đại học, IELTS, TOEIC và B2."}
+                ? "With 29 years of English teaching experience, Dr. Thanh Phuong directly authors exclusive curricula and guides students to top exam results from Primary School to University entrance, IELTS, TOEIC, and B2."
+                : "Với 29 năm kinh nghiệm giảng dạy Tiếng Anh, cô trực tiếp biên soạn giáo trình độc quyền và dẫn dắt học sinh, sinh viên chinh phục các kỳ thi từ bậc Tiểu học đến Đại học, IELTS, TOEIC và B2."}
             </p>
 
             {/* Quick KPI metrics from poster */}
@@ -142,6 +147,17 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
                 : "Học vị, kinh nghiệm & công trình NCKH"}
             </h2>
             <ul className="teacher-check-list">
+              <li>
+                <strong>
+                  {isEn
+                    ? "Deputy Director, Center for Foreign Languages and International Training Cooperation"
+                    : "Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế"}
+                </strong>{" "}
+                —{" "}
+                {isEn
+                  ? "Electric Power University (EPU)."
+                  : "Trường Đại học Điện lực."}
+              </li>
               <li>
                 <strong>
                   {isEn ? "Ph.D., Senior Lecturer" : "Tiến sĩ, Giảng viên chính"}

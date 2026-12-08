@@ -16,7 +16,7 @@ export default function Footer() {
             <span className="footer-name">Cô Thanh Phương</span>
             <span className="footer-sep">·</span>
             <span className="footer-role">
-              TS, Giảng viên chính • Luyện thi Tiếng Anh (Lớp 3 → ĐH, IELTS, TOEIC, B2)
+              TS, GVC • Phó GĐ TT Ngoại ngữ &amp; LKĐT Quốc tế (ĐH Điện lực)
             </span>
           </div>
         </div>

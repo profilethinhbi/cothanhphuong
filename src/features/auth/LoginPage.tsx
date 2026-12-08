@@ -86,8 +86,8 @@ export default function LoginPage({
           </h1>
           <p className="login-subtitle">
             {isEn
-              ? "Enter the username and password provided by Dr. Thanh Phuong (Ph.D., Senior Lecturer • 29 years experience) to access Reading & Listening tests."
-              : "Nhập tài khoản và mật khẩu được cấp bởi Cô Thanh Phương (Tiến sĩ, Giảng viên chính • 29 năm kinh nghiệm) để làm các bộ đề Reading & Listening."}
+              ? "Enter the username and password provided by Dr. Thanh Phuong (Ph.D., Senior Lecturer • Deputy Director, Center for Foreign Languages & International Training Cooperation - EPU) to access Reading & Listening tests."
+              : "Nhập tài khoản và mật khẩu được cấp bởi Cô Thanh Phương (TS, Giảng viên chính • Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế - ĐH Điện lực) để làm các bộ đề Reading & Listening."}
           </p>
 
           <form className="login-form" onSubmit={handleSubmit} noValidate>
