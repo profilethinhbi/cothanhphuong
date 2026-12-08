@@ -340,6 +340,55 @@
   color: var(--color-text-muted);
 }
 
+/* Self-contained badge & button styles for standalone/Admin mounting */
+.full-res-card .exam-skill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.full-res-card .exam-skill-badge--reading {
+  background: #e5f3ee;
+  color: #003c39;
+}
+
+.full-res-card .exam-skill-badge--listening {
+  background: #fdf3dc;
+  color: #85560c;
+}
+
+.full-res-card .monitor-mode-tag {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #efeadd;
+  color: var(--color-text-dark);
+}
+
+.full-res-card .monitor-jump-btn {
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.full-res-card .monitor-jump-btn:hover {
+  background: var(--color-dark);
+  border-color: var(--color-dark);
+  color: #ffffff;
+}
+
 @media (max-width: 900px) {
   .full-res-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));

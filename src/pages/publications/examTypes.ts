@@ -60,4 +60,5 @@ export interface AttemptRecord {
   mode?: "practice" | "exam";
   durationSeconds?: number;
   username?: string;
+  submissionGroupId?: string;
 }

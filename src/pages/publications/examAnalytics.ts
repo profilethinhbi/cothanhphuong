@@ -252,9 +252,20 @@ export function buildFullExamResults(
 
     const roundMap = new Map<string, AttemptRecord>();
     let roundNumber = 1;
+    let activeGroupId: string | undefined;
 
     for (const att of chronological) {
       if (!validPartIds.has(att.partId)) continue;
+
+      if (att.submissionGroupId && att.submissionGroupId !== activeGroupId) {
+        // Start a clean batch for a full-exam "Nộp bài" submission so prior partial practice checks don't mix in
+        roundMap.clear();
+        activeGroupId = att.submissionGroupId;
+      } else if (!att.submissionGroupId && activeGroupId) {
+        roundMap.clear();
+        activeGroupId = undefined;
+      }
+
       roundMap.set(att.partId, att);
 
       if (roundMap.size === exam.parts.length) {
@@ -270,6 +281,7 @@ export function buildFullExamResults(
         );
         roundNumber += 1;
         roundMap.clear();
+        activeGroupId = undefined;
       }
     }
 

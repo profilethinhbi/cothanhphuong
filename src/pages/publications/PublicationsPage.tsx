@@ -102,7 +102,10 @@ export default function PublicationsPage() {
   );
 
   const [activePartIndex, setActivePartIndex] = useState<number>(0);
-  const activePart: ExamPart | undefined = activeExam?.parts[activePartIndex] ?? activeExam?.parts[0];
+  const safePartIndex = activeExam && activeExam.parts.length > 0
+    ? Math.min(activePartIndex, activeExam.parts.length - 1)
+    : 0;
+  const activePart: ExamPart | undefined = activeExam?.parts[safePartIndex];
 
   const [studyMode, setStudyMode] = useState<StudyMode>("practice");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -248,8 +251,7 @@ export default function PublicationsPage() {
     letter: string,
     fromQuestionId?: string
   ) => {
-    if (!activePart) return;
-    if (studyMode === "exam" && isPartSubmitted) return;
+    if (!activePart || isPartSubmitted) return;
 
     const normalizedLetter = letter.toUpperCase();
     setAnswers((prev) => {
@@ -369,6 +371,7 @@ export default function PublicationsPage() {
     if (!activeExam) return;
 
     const baseTimeMs = Date.now();
+    const submissionGroupId = `sub-${baseTimeMs}`;
     const breakdown: PartSubmissionBreakdown[] = [];
     const newAttemptRecords: AttemptRecord[] = [];
     const nextSubmittedParts: Record<string, boolean> = {};
@@ -438,6 +441,7 @@ export default function PublicationsPage() {
         mode: studyMode,
         durationSeconds: partDuration,
         username: user?.username,
+        submissionGroupId,
       });
     });
 
@@ -1107,7 +1111,7 @@ export default function PublicationsPage() {
                       key={part.id}
                       type="button"
                       className={`exam-part-tab ${
-                        idx === activePartIndex ? "exam-part-tab--active" : ""
+                        idx === safePartIndex ? "exam-part-tab--active" : ""
                       } ${doneInRound ? "exam-part-tab--done" : ""}`}
                       onClick={() => handleSelectPart(idx)}
                     >
@@ -1186,7 +1190,7 @@ export default function PublicationsPage() {
                       key={p.partId}
                       type="button"
                       className={`exam-submitted-part-pill ${
-                        p.partIndex === activePartIndex ? "is-active" : ""
+                        p.partIndex === safePartIndex ? "is-active" : ""
                       }`}
                       onClick={() => handleSelectPart(p.partIndex)}
                     >
@@ -1726,23 +1730,23 @@ export default function PublicationsPage() {
                   </div>
 
                   <div className="exam-submit-actions">
-                    {activePartIndex > 0 && (
+                    {safePartIndex > 0 && (
                       <button
                         type="button"
                         className="exam-btn exam-btn--outline"
-                        onClick={() => handleSelectPart(activePartIndex - 1, true)}
+                        onClick={() => handleSelectPart(safePartIndex - 1, true)}
                       >
-                        ← Part {activeExam.parts[activePartIndex - 1].partNumber}
+                        ← Part {activeExam.parts[safePartIndex - 1].partNumber}
                       </button>
                     )}
 
-                    {activePartIndex < activeExam.parts.length - 1 && (
+                    {safePartIndex < activeExam.parts.length - 1 && (
                       <button
                         type="button"
                         className="exam-btn exam-btn--outline exam-next-part-btn"
-                        onClick={() => handleSelectPart(activePartIndex + 1, true)}
+                        onClick={() => handleSelectPart(safePartIndex + 1, true)}
                       >
-                        Chuyển Part {activeExam.parts[activePartIndex + 1].partNumber} →
+                        Chuyển Part {activeExam.parts[safePartIndex + 1].partNumber} →
                       </button>
                     )}
 
