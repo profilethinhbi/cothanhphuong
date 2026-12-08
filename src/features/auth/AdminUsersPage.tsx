@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
+import FullExamResultsTable from "@/pages/publications/components/FullExamResultsTable";
+import { DEFAULT_EXAM_SETS } from "@/pages/publications/defaultExamData";
+import {
+  loadAttempts,
+  loadUploadedExams,
+} from "@/pages/publications/examAnalytics";
 import type { ExamAccount } from "./accounts";
 import { formatAccountsTsCode } from "./accountStore";
 import { useAuth } from "./authContext";
@@ -27,7 +34,14 @@ export default function AdminUsersPage() {
     resetAccounts,
   } = useAuth();
   const { i18n } = useTranslation();
+  const navigate = useNavigate();
   const isEn = i18n.language === "en";
+
+  const allExams = useMemo(
+    () => [...loadUploadedExams(), ...DEFAULT_EXAM_SETS],
+    []
+  );
+  const attempts = useMemo(() => loadAttempts(), []);
 
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -723,6 +737,27 @@ export default function AdminUsersPage() {
               </div>
             )}
           </section>
+        </div>
+
+        <div className="admin-results-section">
+          <FullExamResultsTable
+            exams={allExams}
+            attempts={attempts}
+            accounts={accounts}
+            isAdmin={true}
+            currentUsername={user?.username}
+            onJumpToExam={() => navigate("/")}
+            title={
+              isEn
+                ? "Student Full-Exam Results (4/4 Parts Completed)"
+                : "Bảng kết quả tổng làm bài của học viên theo thời gian (Đủ 4 Part)"
+            }
+            subtitle={
+              isEn
+                ? "Chronological record of each student's total score after completing Parts 1–4 of a test."
+                : "Theo dõi toàn bộ học viên đã hoàn thành đủ 4/4 Part của từng đề theo mốc thời gian."
+            }
+          />
         </div>
       </div>
     </div>

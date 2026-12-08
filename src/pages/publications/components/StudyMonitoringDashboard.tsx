@@ -1,11 +1,20 @@
 import { useMemo, useState } from "react";
 
+import type { ExamAccount } from "@/features/auth/accounts";
+import {
+  formatDateTime,
+  formatDuration,
+  getScoreTier,
+} from "../examAnalytics";
 import type { AttemptRecord, ExamSet, ExamSkill } from "../examTypes";
+import FullExamResultsTable from "./FullExamResultsTable";
 import "./StudyMonitoringDashboard.css";
 
 interface StudyMonitoringDashboardProps {
   exams: ExamSet[];
   attempts: AttemptRecord[];
+  accounts: ExamAccount[];
+  isAdmin: boolean;
   currentUsername?: string;
   onJumpToPart: (examId: string, partIndex: number) => void;
   onClearAttempts: () => void;
@@ -24,42 +33,19 @@ interface EnrichedAttempt {
   pct: number;
 }
 
-function formatDateTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function formatDuration(seconds: number | undefined): string {
-  if (seconds === undefined || seconds < 0) return "—";
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-function getScoreTier(pct: number | null): "empty" | "low" | "mid" | "high" {
-  if (pct === null) return "empty";
-  if (pct >= 80) return "high";
-  if (pct >= 60) return "mid";
-  return "low";
-}
-
 /** Interactive charts and progress matrix for tracking Reading & Listening exam prep. */
 export default function StudyMonitoringDashboard({
   exams,
   attempts,
+  accounts,
+  isAdmin,
   currentUsername,
   onJumpToPart,
   onClearAttempts,
   onClose,
 }: StudyMonitoringDashboardProps) {
   const [skillFilter, setSkillFilter] = useState<DashboardSkillFilter>("all");
-  const [onlyMyAttempts, setOnlyMyAttempts] = useState<boolean>(false);
+  const [onlyMyAttempts, setOnlyMyAttempts] = useState<boolean>(!isAdmin);
   const [selectedTrendIndex, setSelectedTrendIndex] = useState<number | null>(null);
 
   const partLookup = useMemo(() => {
@@ -85,10 +71,16 @@ export default function StudyMonitoringDashboard({
     return map;
   }, [exams]);
 
+  const effectiveOnlyMine = !isAdmin || onlyMyAttempts;
+
   const enrichedAttempts = useMemo<EnrichedAttempt[]>(() => {
     const list: EnrichedAttempt[] = [];
     for (const record of attempts) {
-      if (onlyMyAttempts && currentUsername && record.username !== currentUsername) {
+      if (
+        effectiveOnlyMine &&
+        currentUsername &&
+        record.username?.trim().toLowerCase() !== currentUsername.trim().toLowerCase()
+      ) {
         continue;
       }
       const meta = partLookup.get(`${record.examId}::${record.partId}`);
@@ -108,7 +100,7 @@ export default function StudyMonitoringDashboard({
       });
     }
     return list;
-  }, [attempts, onlyMyAttempts, currentUsername, partLookup, skillFilter]);
+  }, [attempts, effectiveOnlyMine, currentUsername, partLookup, skillFilter]);
 
   const summary = useMemo(() => {
     let correct = 0;
@@ -323,7 +315,7 @@ export default function StudyMonitoringDashboard({
             ))}
           </div>
 
-          {currentUsername && (
+          {isAdmin && currentUsername && (
             <button
               type="button"
               className={`monitor-pill ${onlyMyAttempts ? "is-active" : ""}`}
@@ -609,6 +601,16 @@ export default function StudyMonitoringDashboard({
           </div>
         </article>
       </div>
+
+      {/* Full 4-Part Chronological Results Table */}
+      <FullExamResultsTable
+        exams={exams}
+        attempts={attempts}
+        accounts={accounts}
+        isAdmin={isAdmin}
+        currentUsername={currentUsername}
+        onJumpToExam={(examId) => onJumpToPart(examId, 0)}
+      />
 
       {/* Exam Coverage Matrix */}
       <article className="monitor-card monitor-matrix-card">

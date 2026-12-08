@@ -2,8 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/features/auth/authContext";
+import FullExamResultsTable from "./components/FullExamResultsTable";
 import StudyMonitoringDashboard from "./components/StudyMonitoringDashboard";
 import { DEFAULT_EXAM_SETS } from "./defaultExamData";
+import {
+  buildFullExamResults,
+  formatDuration,
+  getCurrentRoundPartProgress,
+  loadAttempts,
+  loadUploadedExams,
+  MAX_STORED_ATTEMPTS,
+  STORAGE_ATTEMPTS_KEY,
+  STORAGE_EXAMS_KEY,
+} from "./examAnalytics";
+import type { FullExamResult } from "./examAnalytics";
 import {
   countWords,
   exportExamSetsToJson,
@@ -14,33 +26,8 @@ import {
 import type { AttemptRecord, ExamPart, ExamQuestion, ExamSet, ExamSkill } from "./examTypes";
 import "./PublicationsPage.css";
 
-const STORAGE_EXAMS_KEY = "portfolio_exam_prep_uploaded_v1";
-const STORAGE_ATTEMPTS_KEY = "portfolio_exam_prep_attempts_v1";
-
 type StudyMode = "practice" | "exam";
 type SkillFilter = "all" | ExamSkill | "uploaded";
-
-function loadUploadedExams(): ExamSet[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_EXAMS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function loadAttempts(): AttemptRecord[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_ATTEMPTS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 function formatTimer(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -57,7 +44,7 @@ function filterExamsBySkill(exams: ExamSet[], filter: SkillFilter): ExamSet[] {
 
 export default function PublicationsPage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, accounts } = useAuth();
   const isAdmin = user?.role === "admin";
 
   const [uploadedExams, setUploadedExams] = useState<ExamSet[]>(() => loadUploadedExams());
@@ -112,6 +99,8 @@ export default function PublicationsPage() {
 
   const [showMistakes, setShowMistakes] = useState(false);
   const [showMonitoring, setShowMonitoring] = useState(false);
+  const [showFullResults, setShowFullResults] = useState(false);
+  const [recentFullCompletion, setRecentFullCompletion] = useState<FullExamResult | null>(null);
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
 
   // Drag-and-drop / click-to-place state for Reading Part 2 (gap-match)
@@ -158,6 +147,7 @@ export default function PublicationsPage() {
     setActivePartIndex(0);
     setElapsedSeconds(0);
     setShowMistakes(false);
+    setRecentFullCompletion(null);
     setSelectedBankLetter(null);
   };
 
@@ -168,6 +158,7 @@ export default function PublicationsPage() {
       setActiveExamId(nextFiltered[0].id);
       setActivePartIndex(0);
       setElapsedSeconds(0);
+      setRecentFullCompletion(null);
       setSelectedBankLetter(null);
     }
   };
@@ -187,8 +178,10 @@ export default function PublicationsPage() {
     setActivePartIndex(partIndex);
     setElapsedSeconds(0);
     setSelectedBankLetter(null);
+    setRecentFullCompletion(null);
     setShowMistakes(false);
     setShowMonitoring(false);
+    setShowFullResults(false);
     document.querySelector(".exam-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -277,7 +270,41 @@ export default function PublicationsPage() {
       durationSeconds,
       username: user?.username,
     };
-    setAttempts((prev) => [record, ...prev].slice(0, 100));
+    const nextAttempts = [record, ...attempts].slice(0, MAX_STORED_ATTEMPTS);
+
+    const normalizedUser = user?.username?.trim().toLowerCase() || "guest";
+    const prevCompletedCount = buildFullExamResults(attempts, allExams, accounts).completed.filter(
+      (item) => item.username === normalizedUser && item.examId === activeExam.id
+    ).length;
+    const nextCompletedForExam = buildFullExamResults(
+      nextAttempts,
+      allExams,
+      accounts
+    ).completed.filter(
+      (item) => item.username === normalizedUser && item.examId === activeExam.id
+    );
+    if (nextCompletedForExam.length > prevCompletedCount && nextCompletedForExam[0]) {
+      setRecentFullCompletion(nextCompletedForExam[0]);
+    }
+
+    setAttempts(nextAttempts);
+  };
+
+  const handleClearAttempts = () => {
+    if (isAdmin) {
+      setAttempts([]);
+      setRecentFullCompletion(null);
+      return;
+    }
+    const normalizedSelf = user?.username?.trim().toLowerCase();
+    if (!normalizedSelf) {
+      setAttempts([]);
+      return;
+    }
+    setAttempts((prev) =>
+      prev.filter((att) => att.username?.trim().toLowerCase() !== normalizedSelf)
+    );
+    setRecentFullCompletion(null);
   };
 
   const handleSubmitPart = () => {
@@ -474,9 +501,29 @@ export default function PublicationsPage() {
     setShowEditPassage(false);
   };
 
+  const fullExamResults = useMemo(
+    () => buildFullExamResults(attempts, allExams, accounts),
+    [attempts, allExams, accounts]
+  );
+
+  const visibleCompletedCount = useMemo(() => {
+    if (isAdmin) return fullExamResults.completed.length;
+    const normalizedSelf = user?.username?.trim().toLowerCase() || "guest";
+    return fullExamResults.completed.filter((r) => r.username === normalizedSelf).length;
+  }, [fullExamResults.completed, isAdmin, user?.username]);
+
+  const currentRoundProgress = useMemo(
+    () => getCurrentRoundPartProgress(attempts, activeExam, user?.username),
+    [attempts, activeExam, user?.username]
+  );
+
   const wrongQuestionList = useMemo(() => {
+    const normalizedSelf = user?.username?.trim().toLowerCase();
     const wrongIds = new Set<string>();
     for (const att of attempts) {
+      if (!isAdmin && normalizedSelf && att.username?.trim().toLowerCase() !== normalizedSelf) {
+        continue;
+      }
       for (const id of att.wrongQuestionIds) {
         wrongIds.add(id);
       }
@@ -492,7 +539,7 @@ export default function PublicationsPage() {
       }
     }
     return items;
-  }, [attempts, allExams]);
+  }, [attempts, allExams, isAdmin, user?.username]);
 
   const partStats = useMemo(() => {
     if (!activePart) return { answered: 0, correct: 0, total: 0 };
@@ -581,10 +628,24 @@ export default function PublicationsPage() {
               <button
                 type="button"
                 className={`exam-btn exam-btn--sm exam-btn--outline ${
+                  showFullResults ? "exam-btn--active" : ""
+                }`}
+                onClick={() => {
+                  setShowFullResults((v) => !v);
+                  setShowMonitoring(false);
+                  setShowMistakes(false);
+                }}
+              >
+                Kết quả tổng ({visibleCompletedCount})
+              </button>
+              <button
+                type="button"
+                className={`exam-btn exam-btn--sm exam-btn--outline ${
                   showMonitoring ? "exam-btn--active" : ""
                 }`}
                 onClick={() => {
                   setShowMonitoring((v) => !v);
+                  setShowFullResults(false);
                   setShowMistakes(false);
                 }}
               >
@@ -597,6 +658,7 @@ export default function PublicationsPage() {
                 }`}
                 onClick={() => {
                   setShowMistakes((v) => !v);
+                  setShowFullResults(false);
                   setShowMonitoring(false);
                 }}
               >
@@ -678,13 +740,38 @@ export default function PublicationsPage() {
           </div>
         </section>
 
+        {showFullResults && (
+          <div className="exam-full-results-drawer">
+            <div className="exam-full-results-bar">
+              <span>Theo dõi kết quả sau khi hoàn thành đủ 4 Part của mỗi đề</span>
+              <button
+                type="button"
+                className="exam-btn exam-btn--sm exam-btn--outline"
+                onClick={() => setShowFullResults(false)}
+              >
+                Thu gọn
+              </button>
+            </div>
+            <FullExamResultsTable
+              exams={allExams}
+              attempts={attempts}
+              accounts={accounts}
+              isAdmin={isAdmin}
+              currentUsername={user?.username}
+              onJumpToExam={(examId) => handleJumpToPart(examId, 0)}
+            />
+          </div>
+        )}
+
         {showMonitoring && (
           <StudyMonitoringDashboard
             exams={allExams}
             attempts={attempts}
+            accounts={accounts}
+            isAdmin={isAdmin}
             currentUsername={user?.username}
             onJumpToPart={handleJumpToPart}
-            onClearAttempts={() => setAttempts([])}
+            onClearAttempts={handleClearAttempts}
             onClose={() => setShowMonitoring(false)}
           />
         )}
@@ -701,7 +788,7 @@ export default function PublicationsPage() {
                   <button
                     type="button"
                     className="exam-btn exam-btn--ghost"
-                    onClick={() => setAttempts([])}
+                    onClick={handleClearAttempts}
                   >
                     Xoá lịch sử
                   </button>
@@ -756,20 +843,31 @@ export default function PublicationsPage() {
           <section className="exam-workspace">
             <div className="exam-workspace-bar">
               <div className="exam-part-tabs">
-                {activeExam.parts.map((part, idx) => (
-                  <button
-                    key={part.id}
-                    type="button"
-                    className={`exam-part-tab ${idx === activePartIndex ? "exam-part-tab--active" : ""}`}
-                    onClick={() => handleSelectPart(idx)}
-                  >
-                    <span>Part {part.partNumber}</span>
-                    <small>{part.questions.length} câu</small>
-                  </button>
-                ))}
+                {activeExam.parts.map((part, idx) => {
+                  const doneInRound = currentRoundProgress.has(part.id);
+                  return (
+                    <button
+                      key={part.id}
+                      type="button"
+                      className={`exam-part-tab ${
+                        idx === activePartIndex ? "exam-part-tab--active" : ""
+                      } ${doneInRound ? "exam-part-tab--done" : ""}`}
+                      onClick={() => handleSelectPart(idx)}
+                    >
+                      <span>
+                        Part {part.partNumber}
+                        {doneInRound ? " ✓" : ""}
+                      </span>
+                      <small>{part.questions.length} câu</small>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="exam-mode-controls">
+                <span className="exam-round-pill" title="Số Part đã nộp trong lượt hiện tại">
+                  Đủ Part: {currentRoundProgress.size}/{activeExam.parts.length}
+                </span>
                 <div className="exam-mode-switch">
                   <button
                     type="button"
@@ -802,6 +900,46 @@ export default function PublicationsPage() {
                 </button>
               </div>
             </div>
+
+            {recentFullCompletion && (
+              <div className="exam-full-complete-banner" role="status">
+                <div className="exam-full-complete-info">
+                  <strong>
+                    ✓ Hoàn thành đủ {recentFullCompletion.totalPartsCount}/{recentFullCompletion.totalPartsCount} Part — {recentFullCompletion.examTitle}!
+                  </strong>
+                  <span>
+                    Tổng điểm:{" "}
+                    <strong>
+                      {recentFullCompletion.totalScore}/{recentFullCompletion.totalQuestions} câu ({recentFullCompletion.pct}%)
+                    </strong>
+                    {recentFullCompletion.totalDurationSeconds !== undefined
+                      ? ` • Tổng thời gian: ${formatDuration(recentFullCompletion.totalDurationSeconds)}`
+                      : ""}
+                  </span>
+                </div>
+                <div className="exam-full-complete-actions">
+                  <button
+                    type="button"
+                    className="exam-btn exam-btn--sm exam-btn--primary"
+                    onClick={() => {
+                      setShowFullResults(true);
+                      setShowMonitoring(false);
+                      setShowMistakes(false);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  >
+                    Xem bảng kết quả tổng
+                  </button>
+                  <button
+                    type="button"
+                    className="exam-btn exam-btn--sm exam-btn--ghost"
+                    onClick={() => setRecentFullCompletion(null)}
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="exam-part-header">
               <div>
