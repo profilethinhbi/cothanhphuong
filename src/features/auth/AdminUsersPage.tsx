@@ -746,7 +746,7 @@ export default function AdminUsersPage() {
             accounts={accounts}
             isAdmin={true}
             currentUsername={user?.username}
-            onJumpToExam={() => navigate("/")}
+            onJumpToExam={() => navigate("/on-thi")}
             title={
               isEn
                 ? "Student Full-Exam Results (4/4 Parts Completed)"

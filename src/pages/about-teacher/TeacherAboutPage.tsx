@@ -16,7 +16,7 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
     if (onBackToLogin) {
       onBackToLogin();
     } else {
-      navigate("/");
+      navigate("/on-thi");
     }
   };
 

@@ -6,8 +6,8 @@ import { useAuth } from "@/features/auth/authContext";
 import "./NavBar.css";
 
 const NAV_LINKS = [
-  { to: "/", label: "publications" },
-  { to: "/gioi-thieu", label: "aboutTeacher" },
+  { to: "/", label: "aboutTeacher" },
+  { to: "/on-thi", label: "publications" },
 ];
 
 export default function NavBar() {

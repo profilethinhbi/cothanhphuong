@@ -31,8 +31,12 @@ export default function Footer() {
           0822.925.999 (Cô Phương Anh)
         </a>
 
-        <Link to="/gioi-thieu" className="footer-contact-link">
-          Giới thiệu &amp; Cơ sở học →
+        <Link to="/" className="footer-contact-link">
+          Giới thiệu &amp; Cơ sở học
+        </Link>
+
+        <Link to="/on-thi" className="footer-contact-link">
+          Vào Ôn thi →
         </Link>
 
         <p className="footer-copy">© {currentYear} Cô Thanh Phương</p>

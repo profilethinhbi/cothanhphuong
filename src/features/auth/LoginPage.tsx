@@ -7,9 +7,13 @@ import "./LoginPage.css";
 
 interface LoginPageProps {
   onOpenTeacherAbout?: () => void;
+  onLoginSuccess?: () => void;
 }
 
-export default function LoginPage({ onOpenTeacherAbout }: LoginPageProps) {
+export default function LoginPage({
+  onOpenTeacherAbout,
+  onLoginSuccess,
+}: LoginPageProps) {
   const { login } = useAuth();
   const { i18n } = useTranslation();
 
@@ -32,7 +36,9 @@ export default function LoginPage({ onOpenTeacherAbout }: LoginPageProps) {
             ? "Invalid username or password."
             : "Tên đăng nhập hoặc mật khẩu chưa chính xác.")
       );
+      return;
     }
+    onLoginSuccess?.();
   };
 
   return (

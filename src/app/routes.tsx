@@ -21,7 +21,12 @@ function RootGate() {
     return <TeacherAboutPage onBackToLogin={() => navigate("/")} />;
   }
 
-  return <LoginPage onOpenTeacherAbout={() => navigate("/gioi-thieu")} />;
+  return (
+    <LoginPage
+      onOpenTeacherAbout={() => navigate("/gioi-thieu")}
+      onLoginSuccess={() => navigate("/", { replace: true })}
+    />
+  );
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -42,11 +47,15 @@ export const router = createBrowserRouter(
       children: [
         {
           index: true,
+          element: <TeacherAboutPage />,
+        },
+        {
+          path: "on-thi",
           element: <PublicationsPage />,
         },
         {
           path: "gioi-thieu",
-          element: <TeacherAboutPage />,
+          element: <Navigate to="/" replace />,
         },
         {
           path: "admin",
@@ -54,11 +63,11 @@ export const router = createBrowserRouter(
         },
         {
           path: "publications",
-          element: <Navigate to="/" replace />,
+          element: <Navigate to="/on-thi" replace />,
         },
         {
           path: "exam-prep",
-          element: <Navigate to="/" replace />,
+          element: <Navigate to="/on-thi" replace />,
         },
         {
           path: "*",
