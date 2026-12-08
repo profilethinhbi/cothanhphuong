@@ -86,7 +86,7 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
             <p className="teacher-position">
               {isEn
                 ? "Deputy Director, Center for Foreign Languages and International Training Cooperation — Electric Power University (EPU)"
-                : "Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế — Trường Đại học Điện lực"}
+                : "Phó Giám đốc Trung tâm Ngoại ngữ và liên kết đào tạo quốc tế — Trường Đại học Điện lực"}
             </p>
             <p className="teacher-lead">
               {isEn
