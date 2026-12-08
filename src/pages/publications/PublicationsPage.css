@@ -1559,6 +1559,250 @@
   gap: 0.45rem;
 }
 
+/* Bottom Part Navigation + Submit Bar */
+.exam-submit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.exam-next-part-btn {
+  border-color: var(--color-dark);
+  color: var(--color-dark);
+}
+
+/* Submitted Exam Quick Strip */
+.exam-submitted-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.95rem;
+  margin-bottom: 1rem;
+  background: #f8f5ee;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.exam-submitted-strip-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.exam-submitted-strip-hint {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.exam-submitted-strip-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.exam-submitted-part-pill {
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-dark);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.exam-submitted-part-pill:hover {
+  border-color: var(--color-dark);
+}
+
+.exam-submitted-part-pill.is-active {
+  background: var(--color-dark);
+  border-color: var(--color-dark);
+  color: #ffffff;
+}
+
+/* Full Exam Score Report Modal */
+.exam-score-modal {
+  max-width: 780px;
+}
+
+.exam-score-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+  margin-bottom: 0.2rem;
+}
+
+.exam-score-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+}
+
+.exam-score-circle {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 3px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.exam-score-circle strong {
+  font-family: var(--font-heading);
+  font-size: 1.65rem;
+  line-height: 1.1;
+}
+
+.exam-score-circle span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.exam-score-circle.is-high {
+  border-color: #16a34a;
+  background: #ecfdf5;
+  color: #14532d;
+}
+
+.exam-score-circle.is-mid {
+  border-color: #c89b4b;
+  background: #fdf4e1;
+  color: #85560c;
+}
+
+.exam-score-circle.is-low {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.exam-score-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+}
+
+.exam-score-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.exam-score-meta-item span {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.exam-score-meta-item strong {
+  font-size: 0.88rem;
+  color: var(--color-text-dark);
+}
+
+.exam-score-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+}
+
+.exam-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  background: var(--color-surface);
+}
+
+.exam-score-table th,
+.exam-score-table td {
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.exam-score-table th {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+  background: #f3efe6;
+}
+
+.exam-score-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.exam-score-table td strong {
+  display: block;
+  color: var(--color-text-dark);
+}
+
+.exam-score-table td small {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--color-text-muted);
+}
+
+.exam-score-table td.is-ok {
+  color: #166534;
+  font-weight: 700;
+}
+
+.exam-score-table td.is-err {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.exam-score-modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.exam-score-modal-foot-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 680px) {
+  .exam-score-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .exam-score-meta-grid {
+    width: 100%;
+    text-align: left;
+  }
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .exam-body--split {

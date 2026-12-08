@@ -7,8 +7,10 @@ import StudyMonitoringDashboard from "./components/StudyMonitoringDashboard";
 import { DEFAULT_EXAM_SETS } from "./defaultExamData";
 import {
   buildFullExamResults,
+  formatDateTime,
   formatDuration,
   getCurrentRoundPartProgress,
+  getScoreTier,
   loadAttempts,
   loadUploadedExams,
   MAX_STORED_ATTEMPTS,
@@ -28,6 +30,34 @@ import "./PublicationsPage.css";
 
 type StudyMode = "practice" | "exam";
 type SkillFilter = "all" | ExamSkill | "uploaded";
+
+interface PartSubmissionBreakdown {
+  partIndex: number;
+  partId: string;
+  partNumber: 1 | 2 | 3 | 4;
+  title: string;
+  answered: number;
+  correct: number;
+  wrong: number;
+  total: number;
+  pct: number;
+  durationSeconds?: number;
+}
+
+interface ExamSubmissionReport {
+  examId: string;
+  examTitle: string;
+  skill: ExamSkill;
+  submittedAt: string;
+  totalAnswered: number;
+  totalCorrect: number;
+  totalWrong: number;
+  totalQuestions: number;
+  pct: number;
+  totalDurationSeconds?: number;
+  mode: StudyMode;
+  parts: PartSubmissionBreakdown[];
+}
 
 function formatTimer(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -78,7 +108,11 @@ export default function PublicationsPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checkedQuestions, setCheckedQuestions] = useState<Record<string, boolean>>({});
   const [submittedPartIds, setSubmittedPartIds] = useState<Record<string, boolean>>({});
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const [submittedExamIds, setSubmittedExamIds] = useState<Record<string, boolean>>({});
+  const [examReports, setExamReports] = useState<Record<string, ExamSubmissionReport>>({});
+  const [showScoreReportModal, setShowScoreReportModal] = useState<boolean>(false);
+  const [examElapsedMap, setExamElapsedMap] = useState<Record<string, number>>({});
+  const [partElapsedMap, setPartElapsedMap] = useState<Record<string, number>>({});
 
   const [audioUrls, setAudioUrls] = useState<Record<string, { url: string; name: string }>>({});
   const [playbackRate, setPlaybackRate] = useState<number>(1);
@@ -127,14 +161,31 @@ export default function PublicationsPage() {
     }
   }, [attempts]);
 
-  const isPartSubmitted = activePart ? Boolean(submittedPartIds[activePart.id]) : false;
+  const isExamSubmitted = activeExam ? Boolean(submittedExamIds[activeExam.id]) : false;
+  const isPartSubmitted = activePart
+    ? isExamSubmitted || Boolean(submittedPartIds[activePart.id])
+    : false;
+  const currentExamElapsed = activeExam ? examElapsedMap[activeExam.id] || 0 : 0;
+  const activeExamReport = activeExam ? examReports[activeExam.id] : undefined;
+
+  const activeExamIdVal = activeExam?.id;
+  const activePartIdVal = activePart?.id;
   useEffect(() => {
-    if (studyMode !== "exam" || isPartSubmitted) return;
+    if (studyMode !== "exam" || !activeExamIdVal || !activePartIdVal || isPartSubmitted) {
+      return;
+    }
     const timer = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      setExamElapsedMap((prev) => ({
+        ...prev,
+        [activeExamIdVal]: (prev[activeExamIdVal] || 0) + 1,
+      }));
+      setPartElapsedMap((prev) => ({
+        ...prev,
+        [activePartIdVal]: (prev[activePartIdVal] || 0) + 1,
+      }));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [studyMode, isPartSubmitted, activePart?.id]);
+  }, [studyMode, isPartSubmitted, activeExamIdVal, activePartIdVal]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -145,9 +196,9 @@ export default function PublicationsPage() {
   const handleSelectExam = (examId: string) => {
     setActiveExamId(examId);
     setActivePartIndex(0);
-    setElapsedSeconds(0);
     setShowMistakes(false);
     setRecentFullCompletion(null);
+    setShowScoreReportModal(false);
     setSelectedBankLetter(null);
   };
 
@@ -157,16 +208,23 @@ export default function PublicationsPage() {
     if (nextFiltered.length > 0 && !nextFiltered.some((e) => e.id === activeExamId)) {
       setActiveExamId(nextFiltered[0].id);
       setActivePartIndex(0);
-      setElapsedSeconds(0);
       setRecentFullCompletion(null);
+      setShowScoreReportModal(false);
       setSelectedBankLetter(null);
     }
   };
 
-  const handleSelectPart = (index: number) => {
+  const handleSelectPart = (index: number, scrollIntoView = false) => {
+    if (!activeExam || index < 0 || index >= activeExam.parts.length) return;
     setActivePartIndex(index);
-    setElapsedSeconds(0);
     setSelectedBankLetter(null);
+    if (scrollIntoView) {
+      window.setTimeout(() => {
+        document
+          .querySelector(".exam-workspace")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 40);
+    }
   };
 
   const handleJumpToPart = (examId: string, partIndex: number) => {
@@ -176,9 +234,9 @@ export default function PublicationsPage() {
     }
     setActiveExamId(examId);
     setActivePartIndex(partIndex);
-    setElapsedSeconds(0);
     setSelectedBankLetter(null);
     setRecentFullCompletion(null);
+    setShowScoreReportModal(false);
     setShowMistakes(false);
     setShowMonitoring(false);
     setShowFullResults(false);
@@ -307,14 +365,190 @@ export default function PublicationsPage() {
     setRecentFullCompletion(null);
   };
 
-  const handleSubmitPart = () => {
-    if (!activeExam || !activePart) return;
-    setSubmittedPartIds((prev) => ({ ...prev, [activePart.id]: true }));
-    recordPartAttempt("exam", elapsedSeconds);
+  const handleSubmitFullExam = () => {
+    if (!activeExam) return;
+
+    const baseTimeMs = Date.now();
+    const breakdown: PartSubmissionBreakdown[] = [];
+    const newAttemptRecords: AttemptRecord[] = [];
+    const nextSubmittedParts: Record<string, boolean> = {};
+    const nextChecked: Record<string, boolean> = {};
+
+    let totalAnswered = 0;
+    let totalCorrect = 0;
+    let totalQuestions = 0;
+    let totalDurationSum = 0;
+    let timedPartsCount = 0;
+
+    activeExam.parts.forEach((part, idx) => {
+      let partAnswered = 0;
+      let partCorrect = 0;
+      const wrongIds: string[] = [];
+
+      for (const q of part.questions) {
+        const val = answers[q.id];
+        if (val && val.trim()) partAnswered++;
+        if (isQuestionCorrect(q, val)) {
+          partCorrect++;
+        } else {
+          wrongIds.push(q.id);
+        }
+        nextChecked[q.id] = true;
+      }
+
+      const partTotal = part.questions.length;
+      const partWrong = partTotal - partCorrect;
+      const partPct = partTotal > 0 ? Math.round((partCorrect / partTotal) * 100) : 0;
+      const recordedPartSecs = partElapsedMap[part.id];
+      const partDuration =
+        typeof recordedPartSecs === "number" && recordedPartSecs > 0
+          ? recordedPartSecs
+          : undefined;
+
+      if (partDuration !== undefined) {
+        totalDurationSum += partDuration;
+        timedPartsCount += 1;
+      }
+
+      totalAnswered += partAnswered;
+      totalCorrect += partCorrect;
+      totalQuestions += partTotal;
+      nextSubmittedParts[part.id] = true;
+
+      breakdown.push({
+        partIndex: idx,
+        partId: part.id,
+        partNumber: part.partNumber,
+        title: part.title,
+        answered: partAnswered,
+        correct: partCorrect,
+        wrong: partWrong,
+        total: partTotal,
+        pct: partPct,
+        durationSeconds: partDuration,
+      });
+
+      newAttemptRecords.push({
+        examId: activeExam.id,
+        partId: part.id,
+        score: partCorrect,
+        total: partTotal,
+        timestamp: new Date(baseTimeMs + idx).toISOString(),
+        wrongQuestionIds: wrongIds,
+        mode: studyMode,
+        durationSeconds: partDuration,
+        username: user?.username,
+      });
+    });
+
+    const overallPct =
+      totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+    const totalDurationSeconds =
+      timedPartsCount > 0
+        ? totalDurationSum
+        : currentExamElapsed > 0
+          ? currentExamElapsed
+          : undefined;
+
+    const report: ExamSubmissionReport = {
+      examId: activeExam.id,
+      examTitle: activeExam.title,
+      skill: activeExam.skill,
+      submittedAt: new Date(baseTimeMs + activeExam.parts.length).toISOString(),
+      totalAnswered,
+      totalCorrect,
+      totalWrong: totalQuestions - totalCorrect,
+      totalQuestions,
+      pct: overallPct,
+      totalDurationSeconds,
+      mode: studyMode,
+      parts: breakdown,
+    };
+
+    const nextAttempts = [...newAttemptRecords.reverse(), ...attempts].slice(
+      0,
+      MAX_STORED_ATTEMPTS
+    );
+    const normalizedUser = user?.username?.trim().toLowerCase() || "guest";
+    const latestFull = buildFullExamResults(
+      nextAttempts,
+      allExams,
+      accounts
+    ).completed.find(
+      (item) => item.username === normalizedUser && item.examId === activeExam.id
+    );
+    if (latestFull) {
+      setRecentFullCompletion(latestFull);
+    }
+
+    setAttempts(nextAttempts);
+    setSubmittedPartIds((prev) => ({ ...prev, ...nextSubmittedParts }));
+    setCheckedQuestions((prev) => ({ ...prev, ...nextChecked }));
+    setSubmittedExamIds((prev) => ({ ...prev, [activeExam.id]: true }));
+    setExamReports((prev) => ({ ...prev, [activeExam.id]: report }));
+    setShowScoreReportModal(true);
+  };
+
+  const handleResetExam = () => {
+    if (!activeExam) return;
+    setAnswers((prev) => {
+      const next = { ...prev };
+      for (const part of activeExam.parts) {
+        for (const q of part.questions) {
+          delete next[q.id];
+        }
+      }
+      return next;
+    });
+    setCheckedQuestions((prev) => {
+      const next = { ...prev };
+      for (const part of activeExam.parts) {
+        for (const q of part.questions) {
+          delete next[q.id];
+        }
+      }
+      return next;
+    });
+    setSubmittedPartIds((prev) => {
+      const next = { ...prev };
+      for (const part of activeExam.parts) {
+        delete next[part.id];
+      }
+      return next;
+    });
+    setPartElapsedMap((prev) => {
+      const next = { ...prev };
+      for (const part of activeExam.parts) {
+        delete next[part.id];
+      }
+      return next;
+    });
+    setExamElapsedMap((prev) => {
+      const next = { ...prev };
+      delete next[activeExam.id];
+      return next;
+    });
+    setSubmittedExamIds((prev) => {
+      const next = { ...prev };
+      delete next[activeExam.id];
+      return next;
+    });
+    setExamReports((prev) => {
+      const next = { ...prev };
+      delete next[activeExam.id];
+      return next;
+    });
+    setRecentFullCompletion(null);
+    setShowScoreReportModal(false);
+    setActivePartIndex(0);
   };
 
   const handleResetPart = () => {
     if (!activePart) return;
+    if (isExamSubmitted) {
+      handleResetExam();
+      return;
+    }
     setAnswers((prev) => {
       const next = { ...prev };
       for (const q of activePart.questions) {
@@ -334,7 +568,11 @@ export default function PublicationsPage() {
       delete next[activePart.id];
       return next;
     });
-    setElapsedSeconds(0);
+    setPartElapsedMap((prev) => {
+      const next = { ...prev };
+      delete next[activePart.id];
+      return next;
+    });
   };
 
   const handleCheckAllPractice = () => {
@@ -552,6 +790,22 @@ export default function PublicationsPage() {
     }
     return { answered, correct, total: activePart.questions.length };
   }, [activePart, answers]);
+
+  const examStats = useMemo(() => {
+    if (!activeExam) return { answered: 0, correct: 0, total: 0 };
+    let answered = 0;
+    let correct = 0;
+    let total = 0;
+    for (const part of activeExam.parts) {
+      for (const q of part.questions) {
+        total++;
+        const val = answers[q.id];
+        if (val && val.trim()) answered++;
+        if (isQuestionCorrect(q, val)) correct++;
+      }
+    }
+    return { answered, correct, total };
+  }, [activeExam, answers]);
 
   const hasLeftContext = Boolean(
     activePart &&
@@ -844,7 +1098,10 @@ export default function PublicationsPage() {
             <div className="exam-workspace-bar">
               <div className="exam-part-tabs">
                 {activeExam.parts.map((part, idx) => {
-                  const doneInRound = currentRoundProgress.has(part.id);
+                  const doneInRound = isExamSubmitted || currentRoundProgress.has(part.id);
+                  const answeredInPart = part.questions.filter((q) =>
+                    Boolean(answers[q.id] && answers[q.id].trim())
+                  ).length;
                   return (
                     <button
                       key={part.id}
@@ -858,16 +1115,28 @@ export default function PublicationsPage() {
                         Part {part.partNumber}
                         {doneInRound ? " ✓" : ""}
                       </span>
-                      <small>{part.questions.length} câu</small>
+                      <small>
+                        {answeredInPart}/{part.questions.length} câu
+                      </small>
                     </button>
                   );
                 })}
               </div>
 
               <div className="exam-mode-controls">
-                <span className="exam-round-pill" title="Số Part đã nộp trong lượt hiện tại">
-                  Đủ Part: {currentRoundProgress.size}/{activeExam.parts.length}
-                </span>
+                {activeExamReport ? (
+                  <button
+                    type="button"
+                    className="exam-btn exam-btn--sm exam-btn--primary"
+                    onClick={() => setShowScoreReportModal(true)}
+                  >
+                    📊 Bảng điểm: {activeExamReport.totalCorrect}/{activeExamReport.totalQuestions} ({activeExamReport.pct}%)
+                  </button>
+                ) : (
+                  <span className="exam-round-pill" title="Tiến độ đã chọn câu trả lời toàn đề">
+                    Toàn đề: {examStats.answered}/{examStats.total} câu
+                  </span>
+                )}
                 <div className="exam-mode-switch">
                   <button
                     type="button"
@@ -886,8 +1155,8 @@ export default function PublicationsPage() {
                 </div>
 
                 {studyMode === "exam" && (
-                  <span className="exam-timer" title="Thời gian làm bài">
-                    ⏱ {formatTimer(elapsedSeconds)}
+                  <span className="exam-timer" title="Thời gian làm bài toàn đề">
+                    ⏱ {formatTimer(currentExamElapsed)}
                   </span>
                 )}
 
@@ -896,12 +1165,46 @@ export default function PublicationsPage() {
                   className="exam-btn exam-btn--ghost"
                   onClick={handleResetPart}
                 >
-                  Làm lại
+                  {isExamSubmitted ? "Làm lại đề" : "Làm lại"}
                 </button>
               </div>
             </div>
 
-            {recentFullCompletion && (
+            {activeExamReport && (
+              <div className="exam-submitted-strip" role="region" aria-label="Tóm tắt kết quả đã nộp">
+                <div className="exam-submitted-strip-left">
+                  <span className={`full-res-total-badge is-${getScoreTier(activeExamReport.pct)}`}>
+                    Kết quả tổng: {activeExamReport.totalCorrect}/{activeExamReport.totalQuestions} ({activeExamReport.pct}%)
+                  </span>
+                  <span className="exam-submitted-strip-hint">
+                    Chọn từng Part bên dưới để xem chi tiết câu đúng / sai:
+                  </span>
+                </div>
+                <div className="exam-submitted-strip-parts">
+                  {activeExamReport.parts.map((p) => (
+                    <button
+                      key={p.partId}
+                      type="button"
+                      className={`exam-submitted-part-pill ${
+                        p.partIndex === activePartIndex ? "is-active" : ""
+                      }`}
+                      onClick={() => handleSelectPart(p.partIndex)}
+                    >
+                      P{p.partNumber}: {p.correct}/{p.total} ({p.pct}%)
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="exam-btn exam-btn--sm exam-btn--outline"
+                    onClick={() => setShowScoreReportModal(true)}
+                  >
+                    Bảng kết quả điểm
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {recentFullCompletion && !activeExamReport && (
               <div className="exam-full-complete-banner" role="status">
                 <div className="exam-full-complete-info">
                   <strong>
@@ -1085,7 +1388,7 @@ export default function PublicationsPage() {
                           const placedInGap = activePart.questions.find(
                             (q) => (answers[q.id] || "").toUpperCase() === letter
                           );
-                          const isLocked = studyMode === "exam" && isPartSubmitted;
+                          const isLocked = isPartSubmitted;
                           const isPicked = selectedBankLetter === letter;
 
                           return (
@@ -1138,7 +1441,7 @@ export default function PublicationsPage() {
                   const userVal = answers[q.id] ?? "";
                   const isRevealed =
                     (studyMode === "practice" && Boolean(checkedQuestions[q.id])) ||
-                    (studyMode === "exam" && isPartSubmitted);
+                    isPartSubmitted;
                   const isCorrect = isQuestionCorrect(q, userVal);
                   const hasKey =
                     q.format === "fill"
@@ -1191,7 +1494,7 @@ export default function PublicationsPage() {
                                 <button
                                   key={opt.label}
                                   type="button"
-                                  disabled={studyMode === "exam" && isPartSubmitted}
+                                  disabled={isPartSubmitted}
                                   className={`exam-option-btn ${stateClass}`}
                                   onClick={() => handleAnswerChange(q.id, opt.label)}
                                 >
@@ -1213,7 +1516,7 @@ export default function PublicationsPage() {
                                 className="exam-fill-input"
                                 placeholder="Nhập câu trả lời (1–5 từ)..."
                                 value={userVal}
-                                disabled={studyMode === "exam" && isPartSubmitted}
+                                disabled={isPartSubmitted}
                                 onChange={(e) => handleAnswerChange(q.id, e.target.value)}
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter" && studyMode === "practice") {
@@ -1240,7 +1543,7 @@ export default function PublicationsPage() {
                                 (s) => s.label.toUpperCase() === userVal.toUpperCase()
                               )
                             : undefined;
-                          const isLocked = studyMode === "exam" && isPartSubmitted;
+                          const isLocked = isPartSubmitted;
                           const isDragTarget = dragOverQuestionId === q.id;
                           const isDuplicate =
                             Boolean(userVal) &&
@@ -1361,7 +1664,7 @@ export default function PublicationsPage() {
                                 <button
                                   key={letter}
                                   type="button"
-                                  disabled={studyMode === "exam" && isPartSubmitted}
+                                  disabled={isPartSubmitted}
                                   className={`exam-pill-btn ${stateClass}`}
                                   onClick={() => handleAnswerChange(q.id, letter)}
                                 >
@@ -1411,51 +1714,76 @@ export default function PublicationsPage() {
 
                 <div className="exam-submit-bar">
                   <div className="exam-progress-info">
-                    Đã trả lời:{" "}
+                    Part {activePart.partNumber}:{" "}
                     <strong>
                       {partStats.answered}/{partStats.total}
+                    </strong>{" "}
+                    câu • Toàn đề:{" "}
+                    <strong>
+                      {examStats.answered}/{examStats.total}
                     </strong>{" "}
                     câu
                   </div>
 
-                  {studyMode === "practice" ? (
-                    <button
-                      type="button"
-                      className="exam-btn exam-btn--primary"
-                      onClick={handleCheckAllPractice}
-                    >
-                      Hiện tất cả đáp án Part {activePart.partNumber}
-                    </button>
-                  ) : !isPartSubmitted ? (
-                    <button
-                      type="button"
-                      className="exam-btn exam-btn--primary"
-                      onClick={handleSubmitPart}
-                    >
-                      Nộp bài & Chấm điểm
-                    </button>
-                  ) : (
-                    <div className="exam-score-result">
-                      <span>
-                        Kết quả:{" "}
-                        <strong>
-                          {partStats.correct}/{partStats.total}
-                        </strong>{" "}
-                        điểm (
-                        {partStats.total > 0
-                          ? Math.round((partStats.correct / partStats.total) * 100)
-                          : 0}
-                        %) • Thời gian: {formatTimer(elapsedSeconds)}
-                      </span>
+                  <div className="exam-submit-actions">
+                    {activePartIndex > 0 && (
                       <button
                         type="button"
                         className="exam-btn exam-btn--outline"
-                        onClick={handleResetPart}
+                        onClick={() => handleSelectPart(activePartIndex - 1, true)}
                       >
-                        Làm lại phần này
+                        ← Part {activeExam.parts[activePartIndex - 1].partNumber}
                       </button>
-                    </div>
-                  )}
+                    )}
+
+                    {activePartIndex < activeExam.parts.length - 1 && (
+                      <button
+                        type="button"
+                        className="exam-btn exam-btn--outline exam-next-part-btn"
+                        onClick={() => handleSelectPart(activePartIndex + 1, true)}
+                      >
+                        Chuyển Part {activeExam.parts[activePartIndex + 1].partNumber} →
+                      </button>
+                    )}
+
+                    {!isExamSubmitted ? (
+                      <>
+                        {studyMode === "practice" && (
+                          <button
+                            type="button"
+                            className="exam-btn exam-btn--ghost"
+                            onClick={handleCheckAllPractice}
+                          >
+                            Hiện đáp án Part {activePart.partNumber}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="exam-btn exam-btn--primary"
+                          onClick={handleSubmitFullExam}
+                        >
+                          Nộp bài
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="exam-btn exam-btn--primary"
+                          onClick={() => setShowScoreReportModal(true)}
+                        >
+                          📊 Bảng kết quả điểm ({activeExamReport?.totalCorrect ?? examStats.correct}/{activeExamReport?.totalQuestions ?? examStats.total})
+                        </button>
+                        <button
+                          type="button"
+                          className="exam-btn exam-btn--outline"
+                          onClick={handleResetExam}
+                        >
+                          Làm lại đề này
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1701,6 +2029,154 @@ export default function PublicationsPage() {
           </div>
         </div>
       )}
+      {showScoreReportModal && activeExamReport && (
+        <div
+          className="exam-modal-backdrop"
+          onClick={() => setShowScoreReportModal(false)}
+        >
+          <div
+            className="exam-modal exam-score-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="score-report-title"
+          >
+            <div className="exam-modal-head">
+              <div>
+                <span className="exam-score-kicker">KẾT QUẢ CHẤM BÀI TOÀN ĐỀ</span>
+                <h2 id="score-report-title">{activeExamReport.examTitle}</h2>
+              </div>
+              <button
+                type="button"
+                className="exam-modal-close"
+                onClick={() => setShowScoreReportModal(false)}
+                aria-label="Đóng"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="exam-score-hero">
+              <div className={`exam-score-circle is-${getScoreTier(activeExamReport.pct)}`}>
+                <strong>{activeExamReport.pct}%</strong>
+                <span>
+                  {activeExamReport.totalCorrect}/{activeExamReport.totalQuestions} câu
+                </span>
+              </div>
+
+              <div className="exam-score-meta-grid">
+                <div className="exam-score-meta-item">
+                  <span>Học viên</span>
+                  <strong>{user?.displayName || user?.username || "Học viên"}</strong>
+                </div>
+                <div className="exam-score-meta-item">
+                  <span>Thời điểm nộp</span>
+                  <strong>{formatDateTime(activeExamReport.submittedAt)}</strong>
+                </div>
+                <div className="exam-score-meta-item">
+                  <span>Đã trả lời / Sai</span>
+                  <strong>
+                    {activeExamReport.totalAnswered}/{activeExamReport.totalQuestions} câu • Sai{" "}
+                    {activeExamReport.totalWrong} câu
+                  </strong>
+                </div>
+                <div className="exam-score-meta-item">
+                  <span>Tổng thời gian</span>
+                  <strong>{formatDuration(activeExamReport.totalDurationSeconds)}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="exam-score-table-wrap">
+              <table className="exam-score-table">
+                <thead>
+                  <tr>
+                    <th>Phần thi</th>
+                    <th>Đã làm</th>
+                    <th>Đúng</th>
+                    <th>Sai</th>
+                    <th>Điểm (%)</th>
+                    <th>Thời gian</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeExamReport.parts.map((partRow) => {
+                    const tier = getScoreTier(partRow.pct);
+                    return (
+                      <tr key={partRow.partId}>
+                        <td>
+                          <strong>Part {partRow.partNumber}</strong>
+                          <small>{partRow.title}</small>
+                        </td>
+                        <td>
+                          {partRow.answered}/{partRow.total}
+                        </td>
+                        <td className="is-ok">{partRow.correct}</td>
+                        <td className="is-err">{partRow.wrong}</td>
+                        <td>
+                          <span className={`full-res-part-chip is-${tier}`}>
+                            {partRow.correct}/{partRow.total} ({partRow.pct}%)
+                          </span>
+                        </td>
+                        <td>{formatDuration(partRow.durationSeconds)}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="exam-btn exam-btn--sm exam-btn--outline"
+                            onClick={() => {
+                              setShowScoreReportModal(false);
+                              handleSelectPart(partRow.partIndex, true);
+                            }}
+                          >
+                            Xem chi tiết đúng/sai →
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="exam-score-modal-foot">
+              <button
+                type="button"
+                className="exam-btn exam-btn--ghost"
+                onClick={() => {
+                  setShowScoreReportModal(false);
+                  setShowFullResults(true);
+                  setShowMonitoring(false);
+                  setShowMistakes(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                Xem bảng kết quả tổng
+              </button>
+              <div className="exam-score-modal-foot-right">
+                <button
+                  type="button"
+                  className="exam-btn exam-btn--outline"
+                  onClick={handleResetExam}
+                >
+                  Làm lại đề này
+                </button>
+                <button
+                  type="button"
+                  className="exam-btn exam-btn--primary"
+                  onClick={() => {
+                    setShowScoreReportModal(false);
+                    handleSelectPart(0, true);
+                  }}
+                >
+                  Xem chi tiết từ Part 1
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {zoomImageUrl && (
         <div
           className="exam-modal-backdrop"
