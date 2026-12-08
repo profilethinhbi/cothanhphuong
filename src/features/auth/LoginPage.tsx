@@ -34,7 +34,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-topbar">
-        <span className="login-brand">AT • EXAM PREP</span>
+        <span className="login-brand">B2 • EXAM PREP</span>
         <div className="login-lang-switch">
           <button
             type="button"

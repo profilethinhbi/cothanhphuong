@@ -144,6 +144,7 @@
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.25);
   margin: 0;
+  margin-left: auto;
   white-space: nowrap;
 }
 
@@ -168,6 +169,10 @@
   .footer-socials {
     margin-left: 0;
   }
+
+  .footer-copy {
+    margin-left: 0;
+  }
 }
 
 @media (max-width: 600px) {
@@ -182,6 +187,10 @@
   }
 
   .footer-socials {
+    margin-left: 0;
+  }
+
+  .footer-copy {
     margin-left: 0;
   }
 }
