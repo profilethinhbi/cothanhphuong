@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import "./Footer.css";
 
 const currentYear = new Date().getFullYear();
@@ -8,16 +10,32 @@ export default function Footer() {
       <div className="footer-row">
         <div className="footer-identity">
           <div className="footer-avatar-wrap">
-            <span className="footer-monogram">B2</span>
+            <span className="footer-monogram">TP</span>
           </div>
           <div className="footer-name-block">
-            <span className="footer-name">Ôn thi Tiếng Anh B2</span>
+            <span className="footer-name">Cô Thanh Phương</span>
             <span className="footer-sep">·</span>
-            <span className="footer-role">Reading &amp; Listening (Parts 1–4)</span>
+            <span className="footer-role">
+              TS, Giảng viên chính • Luyện thi Tiếng Anh (Lớp 3 → ĐH, IELTS, TOEIC, B2)
+            </span>
           </div>
         </div>
 
-        <p className="footer-copy">© {currentYear} Exam Prep</p>
+        <div className="footer-divider" />
+
+        <a href="tel:0988770669" className="footer-contact-link">
+          0988.770.669 (Cô Thanh Phương)
+        </a>
+
+        <a href="tel:0822925999" className="footer-contact-link">
+          0822.925.999 (Cô Phương Anh)
+        </a>
+
+        <Link to="/gioi-thieu" className="footer-contact-link">
+          Giới thiệu &amp; Cơ sở học →
+        </Link>
+
+        <p className="footer-copy">© {currentYear} Cô Thanh Phương</p>
       </div>
     </footer>
   );

@@ -69,11 +69,12 @@
     "Times New Roman",
     serif;
 
-  font-size: 28px;
+  font-size: clamp(18px, 2vw, 22px);
   font-weight: 800;
   font-style: italic;
 
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
 
   color: #c89b4b;
 
@@ -407,7 +408,7 @@
   /* Logo */
 
   .nav-bar__logo {
-    font-size: 24px;
+    font-size: 18px;
   }
 
 

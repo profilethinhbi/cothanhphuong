@@ -1,8 +1,9 @@
 {
   "publications": "Exam Prep",
+  "aboutTeacher": "About",
   "admin": "Admin",
   "publications_page": {
-    "title": "English Exam Practice",
+    "title": "English Exam Practice — Dr. Thanh Phuong",
     "subtitle": "Practice Listening & Reading Parts 1–4."
   }
 }

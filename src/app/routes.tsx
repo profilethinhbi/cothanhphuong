@@ -1,9 +1,28 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import MainLayout from "@/app/layout/MainLayout";
 import AdminUsersPage from "@/features/auth/AdminUsersPage";
 import { useAuth } from "@/features/auth/authContext";
+import LoginPage from "@/features/auth/LoginPage";
+import TeacherAboutPage from "@/pages/about-teacher/TeacherAboutPage";
 import PublicationsPage from "@/pages/publications/PublicationsPage";
+
+// eslint-disable-next-line react-refresh/only-export-components
+function RootGate() {
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  if (user) {
+    return <MainLayout />;
+  }
+
+  if (location.pathname === "/gioi-thieu") {
+    return <TeacherAboutPage onBackToLogin={() => navigate("/")} />;
+  }
+
+  return <LoginPage onOpenTeacherAbout={() => navigate("/gioi-thieu")} />;
+}
 
 // eslint-disable-next-line react-refresh/only-export-components
 function AdminRoute() {
@@ -19,11 +38,15 @@ export const router = createBrowserRouter(
   [
     {
       path: "/",
-      element: <MainLayout />,
+      element: <RootGate />,
       children: [
         {
           index: true,
           element: <PublicationsPage />,
+        },
+        {
+          path: "gioi-thieu",
+          element: <TeacherAboutPage />,
         },
         {
           path: "admin",

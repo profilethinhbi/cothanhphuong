@@ -5,7 +5,10 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/authContext";
 import "./NavBar.css";
 
-const NAV_LINKS = [{ to: "/", label: "publications" }];
+const NAV_LINKS = [
+  { to: "/", label: "publications" },
+  { to: "/gioi-thieu", label: "aboutTeacher" },
+];
 
 export default function NavBar() {
   const [scrolled, setScrolled] = useState(false);
@@ -48,7 +51,7 @@ export default function NavBar() {
           className="nav-bar__logo"
           onClick={() => setOpen(false)}
         >
-          B2
+          Cô Thanh Phương
         </NavLink>
 
         <nav className={`nav-bar__links ${open ? "nav-bar__links--open" : ""}`}>

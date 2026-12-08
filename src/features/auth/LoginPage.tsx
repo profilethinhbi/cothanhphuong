@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "./authContext";
 import "./LoginPage.css";
 
-export default function LoginPage() {
+interface LoginPageProps {
+  onOpenTeacherAbout?: () => void;
+}
+
+export default function LoginPage({ onOpenTeacherAbout }: LoginPageProps) {
   const { login } = useAuth();
   const { i18n } = useTranslation();
 
@@ -34,37 +38,50 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-topbar">
-        <span className="login-brand">B2 • EXAM PREP</span>
-        <div className="login-lang-switch">
-          <button
-            type="button"
-            className={i18n.language === "en" ? "is-active" : ""}
-            onClick={() => i18n.changeLanguage("en")}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            className={i18n.language === "vi" ? "is-active" : ""}
-            onClick={() => i18n.changeLanguage("vi")}
-          >
-            VI
-          </button>
+        <span className="login-brand">CÔ THANH PHƯƠNG • ENGLISH</span>
+        <div className="login-topbar-actions">
+          {onOpenTeacherAbout && (
+            <button
+              type="button"
+              className="login-intro-nav-btn"
+              onClick={onOpenTeacherAbout}
+            >
+              {isEn ? "About Dr. Thanh Phuong" : "Giới thiệu Cô Thanh Phương"}
+            </button>
+          )}
+          <div className="login-lang-switch">
+            <button
+              type="button"
+              className={i18n.language === "en" ? "is-active" : ""}
+              onClick={() => i18n.changeLanguage("en")}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={i18n.language === "vi" ? "is-active" : ""}
+              onClick={() => i18n.changeLanguage("vi")}
+            >
+              VI
+            </button>
+          </div>
         </div>
       </div>
 
       <main className="login-shell">
         <section className="login-card" aria-labelledby="login-heading">
           <span className="login-kicker">
-            {isEn ? "PRIVATE ACCESS • B2 PRACTICE" : "KHU VỰC ÔN THI RIÊNG"}
+            {isEn
+              ? "DR. THANH PHUONG • GRADE 3 TO UNI, IELTS, TOEIC, B2"
+              : "CÔ THANH PHƯƠNG • LUYỆN THI LỚP 3 → ĐH, IELTS, TOEIC, B2"}
           </span>
           <h1 id="login-heading" className="login-title">
             {isEn ? "Sign in to Exam Prep" : "Đăng nhập hệ thống ôn thi"}
           </h1>
           <p className="login-subtitle">
             {isEn
-              ? "Enter the username and password provided by the administrator to access Reading & Listening tests."
-              : "Nhập tài khoản và mật khẩu được cấp để vào làm các bộ đề Reading & Listening."}
+              ? "Enter the username and password provided by Dr. Thanh Phuong (Ph.D., Senior Lecturer • 29 years experience) to access Reading & Listening tests."
+              : "Nhập tài khoản và mật khẩu được cấp bởi Cô Thanh Phương (Tiến sĩ, Giảng viên chính • 29 năm kinh nghiệm) để làm các bộ đề Reading & Listening."}
           </p>
 
           <form className="login-form" onSubmit={handleSubmit} noValidate>
@@ -143,10 +160,32 @@ export default function LoginPage() {
           </form>
 
           <p className="login-footer-note">
-            {isEn
-              ? "Need an account? Contact your administrator to get login credentials."
-              : "Chưa có tài khoản? Liên hệ quản trị viên để được cấp tài khoản và mật khẩu."}
+            {isEn ? (
+              <>
+                Need an account or course details? Hotline:{" "}
+                <strong>0988.770.669</strong> (Dr. Thanh Phuong) •{" "}
+                <strong>0822.925.999</strong> (Ms. Phuong Anh)
+              </>
+            ) : (
+              <>
+                Chưa có tài khoản hoặc cần tư vấn lớp học? Liên hệ:{" "}
+                <strong>0988.770.669</strong> (Cô Thanh Phương) •{" "}
+                <strong>0822.925.999</strong> (Cô Phương Anh)
+              </>
+            )}
           </p>
+
+          {onOpenTeacherAbout && (
+            <button
+              type="button"
+              className="login-teacher-link-btn"
+              onClick={onOpenTeacherAbout}
+            >
+              {isEn
+                ? "View Dr. Thanh Phuong Profile & Campuses →"
+                : "Xem trang Giới thiệu Cô Thanh Phương & Địa điểm học →"}
+            </button>
+          )}
         </section>
       </main>
     </div>
