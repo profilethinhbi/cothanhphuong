@@ -60,7 +60,7 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
             <div className="teacher-photo-frame">
               <img
                 src="/images/co-thanh-phuong.jpg"
-                alt="Tiến sĩ, Giảng viên chính Cô Thanh Phương"
+                alt="Cô Thanh Phương — Giảng viên Tiếng Anh"
                 className="teacher-photo"
               />
             </div>
@@ -85,8 +85,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
             </h1>
             <p className="teacher-position">
               {isEn
-                ? "Ph.D., Senior Lecturer • Deputy Director, Center for Foreign Languages and International Training Cooperation — Electric Power University (EPU)"
-                : "Tiến sĩ, Giảng viên chính • Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế — Đại học Điện lực"}
+                ? "Deputy Director, Center for Foreign Languages and International Training Cooperation — Electric Power University (EPU)"
+                : "Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế — Trường Đại học Điện lực"}
             </p>
             <p className="teacher-lead">
               {isEn
@@ -150,8 +150,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
               <li>
                 <strong>
                   {isEn
-                    ? "Deputy Director, Center for Foreign Languages and International Training Cooperation"
-                    : "Phó Giám đốc Trung tâm Ngoại ngữ và Liên kết đào tạo quốc tế"}
+                    ? "University Educator & Academic Leader"
+                    : "Cán bộ giảng dạy & quản lý đào tạo"}
                 </strong>{" "}
                 —{" "}
                 {isEn
@@ -160,12 +160,12 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
               </li>
               <li>
                 <strong>
-                  {isEn ? "Ph.D., Senior Lecturer" : "Tiến sĩ, Giảng viên chính"}
+                  {isEn ? "29 years of teaching seniority" : "29 năm thâm niên đứng lớp"}
                 </strong>{" "}
                 —{" "}
                 {isEn
-                  ? "29 years of experience teaching English across levels."
-                  : "29 năm kinh nghiệm giảng dạy Tiếng Anh."}
+                  ? "guiding students across school grades, university entrance, and international certificates."
+                  : "trực tiếp giảng dạy và luyện thi Tiếng Anh qua nhiều cấp học."}
               </li>
               <li>
                 <strong>40 {isEn ? "research articles" : "bài báo khoa học"}</strong>{" "}
@@ -207,8 +207,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
             </h2>
             <p className="teacher-card-intro">
               {isEn
-                ? "Exclusive, regularly updated materials closely following each Unit of the new textbooks, workbooks, and latest national exam formats:"
-                : "Tài liệu cập nhật, độc quyền bám sát theo từng Unit chương trình SGK mới, sách BT và mẫu đề thi mới toàn quốc:"}
+                ? "Exclusive, regularly updated materials closely following each Unit of the new textbooks, workbooks, and latest national and international exam formats:"
+                : "Tài liệu cập nhật, độc quyền bám sát theo từng Unit chương trình SGK mới, sách BT và mẫu đề thi mới toàn quốc và quốc tế:"}
             </p>
 
             <div className="teacher-chip-cloud">
