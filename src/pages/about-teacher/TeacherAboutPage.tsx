@@ -77,8 +77,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
           <div className="teacher-hero-info-col">
             <span className="teacher-kicker">
               {isEn
-                ? "ENGLISH EXAM PREPARATION • GRADE 3 TO UNIVERSITY, IELTS, TOEIC, B2"
-                : "LUYỆN THI TIẾNG ANH • TỪ LỚP 3 → ĐẠI HỌC, IELTS, TOEIC, B2"}
+                ? "ENGLISH EXAM PREPARATION • PRIMARY TO UNIVERSITY, A1 - B2, TOEIC, IELTS"
+                : "LUYỆN THI TIẾNG ANH • TỪ TIỂU HỌC - ĐẠI HỌC, A1 - B2, TOEIC, IELTS"}
             </span>
             <h1 id="teacher-heading" className="teacher-title">
               {isEn ? "Dr. Thanh Phuong" : "Cô Thanh Phương"}
@@ -90,8 +90,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
             </p>
             <p className="teacher-lead">
               {isEn
-                ? "With 29 years of English teaching experience, Dr. Thanh Phuong directly authors exclusive curricula and guides students to top exam results from Primary School to University entrance, IELTS, TOEIC, and B2."
-                : "Với 29 năm kinh nghiệm giảng dạy Tiếng Anh, cô trực tiếp biên soạn giáo trình độc quyền và dẫn dắt học sinh, sinh viên chinh phục các kỳ thi từ bậc Tiểu học đến Đại học, IELTS, TOEIC và B2."}
+                ? "With 29 years of English teaching experience, Dr. Thanh Phuong directly authors exclusive curricula and guides students to top exam results from Primary School to University, A1 - B2, TOEIC, and IELTS."
+                : "Với 29 năm kinh nghiệm giảng dạy Tiếng Anh, cô trực tiếp biên soạn giáo trình độc quyền và dẫn dắt học sinh, sinh viên chinh phục các kỳ thi từ Tiểu học - Đại học, A1 - B2, TOEIC và IELTS."}
             </p>
 
             {/* Quick KPI metrics from poster */}
@@ -233,8 +233,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
                     : "Đề ôn giữa kỳ, cuối học kỳ"}
                 </strong>{" "}
                 {isEn
-                  ? "and intensive IELTS / TOEIC / University entrance & B2 prep."
-                  : "cùng hệ thống đề luyện thi chuyển cấp, Đại học, IELTS, TOEIC, B2."}
+                  ? "and intensive University entrance, A1 - B2, TOEIC & IELTS prep."
+                  : "cùng hệ thống đề luyện thi chuyển cấp, Đại học, A1 - B2, TOEIC, IELTS."}
               </li>
               <li>
                 <strong>

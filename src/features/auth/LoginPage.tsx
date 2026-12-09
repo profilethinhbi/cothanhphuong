@@ -78,8 +78,8 @@ export default function LoginPage({
         <section className="login-card" aria-labelledby="login-heading">
           <span className="login-kicker">
             {isEn
-              ? "DR. THANH PHUONG • GRADE 3 TO UNI, IELTS, TOEIC, B2"
-              : "CÔ THANH PHƯƠNG • LUYỆN THI LỚP 3 → ĐH, IELTS, TOEIC, B2"}
+              ? "DR. THANH PHUONG • PRIMARY TO UNIVERSITY, A1 - B2, TOEIC, IELTS"
+              : "CÔ THANH PHƯƠNG • TỪ TIỂU HỌC - ĐẠI HỌC, A1 - B2, TOEIC, IELTS"}
           </span>
           <h1 id="login-heading" className="login-title">
             {isEn ? "Sign in to Exam Prep" : "Đăng nhập hệ thống ôn thi"}
