@@ -233,8 +233,8 @@ export default function TeacherAboutPage({ onBackToLogin }: TeacherAboutPageProp
                     : "Đề ôn giữa kỳ, cuối học kỳ"}
                 </strong>{" "}
                 {isEn
-                  ? "and intensive University entrance, A1 - B2, TOEIC & IELTS prep."
-                  : "cùng hệ thống đề luyện thi chuyển cấp, Đại học, A1 - B2, TOEIC, IELTS."}
+                  ? "and intensive Primary to University, entrance exams, A1 - B2, TOEIC & IELTS prep."
+                  : "cùng hệ thống đề luyện thi từ Tiểu học - Đại học, chuyển cấp, A1 - B2, TOEIC, IELTS."}
               </li>
               <li>
                 <strong>
