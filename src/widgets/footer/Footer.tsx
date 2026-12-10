@@ -39,6 +39,10 @@ export default function Footer() {
           Vào Ôn thi →
         </Link>
 
+        <Link to="/thi-thu" className="footer-contact-link">
+          Thi thử 2 kỹ năng →
+        </Link>
+
         <p className="footer-copy">© {currentYear} Cô Thanh Phương</p>
       </div>
     </footer>

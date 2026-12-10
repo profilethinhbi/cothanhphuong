@@ -5,6 +5,7 @@ import AdminUsersPage from "@/features/auth/AdminUsersPage";
 import { useAuth } from "@/features/auth/authContext";
 import LoginPage from "@/features/auth/LoginPage";
 import TeacherAboutPage from "@/pages/about-teacher/TeacherAboutPage";
+import MockExamPage from "@/pages/mock-exam/MockExamPage";
 import PublicationsPage from "@/pages/publications/PublicationsPage";
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -52,6 +53,10 @@ export const router = createBrowserRouter(
         {
           path: "on-thi",
           element: <PublicationsPage />,
+        },
+        {
+          path: "thi-thu",
+          element: <MockExamPage />,
         },
         {
           path: "gioi-thieu",

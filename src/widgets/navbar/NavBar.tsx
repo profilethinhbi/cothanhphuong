@@ -8,6 +8,7 @@ import "./NavBar.css";
 const NAV_LINKS = [
   { to: "/", label: "aboutTeacher" },
   { to: "/on-thi", label: "publications" },
+  { to: "/thi-thu", label: "mockExam" },
 ];
 
 export default function NavBar() {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import { useAuth } from "@/features/auth/authContext";
 import FullExamResultsTable from "./components/FullExamResultsTable";
@@ -883,6 +884,9 @@ export default function PublicationsPage() {
             </div>
 
             <div className="exam-actions exam-actions--compact">
+              <Link to="/thi-thu" className="exam-btn exam-btn--sm exam-btn--primary">
+                Thi thử 2 kỹ năng (Read + List)
+              </Link>
               <button
                 type="button"
                 className={`exam-btn exam-btn--sm exam-btn--outline ${
