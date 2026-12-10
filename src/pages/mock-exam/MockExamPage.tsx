@@ -507,7 +507,9 @@ export default function MockExamPage() {
                           </span>
                         </div>
                         <p className="mock-pair-desc">
-                          {pair.listeningExam.title} ({lCount}) + {pair.readingExam.title} ({rCount})
+                          {isEn
+                            ? `Listening (${lCount}Q) • Reading (${rCount}Q)`
+                            : `Listening (${lCount} câu) • Reading (${rCount} câu)`}
                         </p>
                       </button>
                     );
