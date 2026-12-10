@@ -90,7 +90,6 @@ export default function MockExamPage() {
     () => readingOptions[0]?.id ?? ""
   );
   const [durationLimitSec, setDurationLimitSec] = useState<number>(140 * 60);
-  const [shuffleAnswers, setShuffleAnswers] = useState<boolean>(true);
   const [audioByPartId, setAudioByPartId] = useState<Record<string, AudioState>>({});
 
   // Active exam room state
@@ -283,7 +282,7 @@ export default function MockExamPage() {
       selectedListeningExam,
       selectedReadingExam,
       selectedPairLabel,
-      shuffleAnswers
+      true
     );
 
     setSession(nextSession);
@@ -446,8 +445,8 @@ export default function MockExamPage() {
               </h1>
               <p className="mock-lobby-subtitle">
                 {isEn
-                  ? "Combines Listening (Parts 1–4) and Reading (Parts 1–4) into a single timed CBT test. Answer options in choice parts are automatically shuffled on every attempt while Part 1–4 contents stay unchanged."
-                  : "Ghép trọn bộ Listening (Part 1–4) và Reading (Part 1–4) trong một bài thi liên hoàn có đồng hồ đếm ngược. Các part chọn đáp án được đảo thứ tự đáp án mỗi lần thi, nội dung Part 1–4 giữ nguyên."}
+                  ? "Combines Listening (Parts 1–4) and Reading (Parts 1–4) into a single timed CBT exam."
+                  : "Ghép trọn bộ Listening (Part 1–4) và Reading (Part 1–4) trong một bài thi liên hoàn có đồng hồ đếm ngược."}
               </p>
             </div>
             <button
@@ -560,26 +559,6 @@ export default function MockExamPage() {
                     ))}
                   </select>
                 </label>
-
-                <label className="mock-checkbox-card">
-                  <input
-                    type="checkbox"
-                    checked={shuffleAnswers}
-                    onChange={(e) => setShuffleAnswers(e.target.checked)}
-                  />
-                  <div>
-                    <strong>
-                      {isEn
-                        ? "Shuffle answer choices (A/B/C...)"
-                        : "Đảo đáp án các part chọn đáp án"}
-                    </strong>
-                    <small>
-                      {isEn
-                        ? "Shuffles Listening Parts 1, 2, 4 & Reading Parts 1, 2. Keeps Part 1–4 prompts, passages, and Text A–D unchanged."
-                        : "Đảo ngẫu nhiên đáp án ở Listening Part 1, 2, 4 & Reading Part 1, 2. Giữ nguyên nội dung câu hỏi và bài đọc Part 1–4."}
-                    </small>
-                  </div>
-                </label>
               </div>
             </section>
 
@@ -631,15 +610,11 @@ export default function MockExamPage() {
                     {isEn ? "Selected:" : "Bộ đề đã chọn:"} <strong>{selectedPairLabel}</strong>
                   </span>
                   <span>
-                    {isEn ? "Mode:" : "Chế độ:"}{" "}
+                    {isEn ? "Total:" : "Tổng số câu:"}{" "}
                     <strong>
-                      {shuffleAnswers
-                        ? isEn
-                          ? "Shuffled options"
-                          : "Đảo đáp án"
-                        : isEn
-                          ? "Original order"
-                          : "Giữ nguyên đáp án"}
+                      {(selectedListeningExam?.parts.reduce((s, p) => s + p.questions.length, 0) ?? 0) +
+                        (selectedReadingExam?.parts.reduce((s, p) => s + p.questions.length, 0) ?? 0)}{" "}
+                      {isEn ? "questions" : "câu"}
                     </strong>
                   </span>
                 </div>
@@ -864,13 +839,7 @@ export default function MockExamPage() {
         <section className="cbt-main">
           {/* Sub-toolbar: Audio player (if Listening) + Previous / Next */}
           <div className="cbt-subbar">
-            <div className="cbt-subbar-left">
-              {session.shuffled && (
-                <span className="cbt-shuffle-pill">
-                  {isEn ? "Shuffled options" : "Đã đảo đáp án"}
-                </span>
-              )}
-            </div>
+            <div className="cbt-subbar-left" />
 
             <div className="cbt-subbar-center">
               {activeSection?.skill === "listening" && activePart && (
@@ -1269,7 +1238,7 @@ export default function MockExamPage() {
                     className="cbt-secondary-btn"
                     onClick={handleStartExam}
                   >
-                    {isEn ? "Retry (Reshuffle)" : "Thi lại (Đảo đáp án mới)"}
+                    {isEn ? "Retry Exam" : "Thi lại"}
                   </button>
                   <button
                     type="button"
@@ -1432,7 +1401,7 @@ export default function MockExamPage() {
                 className="cbt-secondary-btn"
                 onClick={handleStartExam}
               >
-                {isEn ? "Retry (Reshuffle)" : "Thi lại (Đảo đáp án mới)"}
+                {isEn ? "Retry Exam" : "Thi lại"}
               </button>
               <button
                 type="button"
