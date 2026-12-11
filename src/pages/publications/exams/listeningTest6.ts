@@ -40,8 +40,8 @@ export const LISTENING_TEST_6: ExamSet = {
             { label: "b", text: "I think you’re wrong about the order." },
             { label: "c", text: "I’m not really keen on chicken either." },
           ],
-          correctIndex: 0,
-          correctLabel: "a",
+          correctIndex: 2,
+          correctLabel: "c",
         },
         {
           id: "lt6-p1-q3",
